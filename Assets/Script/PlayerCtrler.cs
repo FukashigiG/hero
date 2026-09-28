@@ -39,7 +39,7 @@ public class PlayerCtrler : MonoBehaviour
         Vector3 targetDir = (cameraForward * inputVec.y + cameraRight * inputVec.x).normalized;
 
         // ここをCharaconへの代入に？
-        controlTarget.targetDir = targetDir;
+        controlTarget.Move(targetDir);
     }
 
     void OnAction_A()

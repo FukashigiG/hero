@@ -15,9 +15,8 @@ public class MobCtrler : MonoBehaviour
     [SerializeField] ActionBase action_B;
     [SerializeField] ActionBase action_X;
 
-    public Vector3 targetDir;
-
-    Vector3 currentDir;
+    // 現在キャラの向いてる方向
+    Vector3 currentDir = Vector3.forward;
 
     // 再生中のアクションがあるかとは別
     bool actable = true;
@@ -36,7 +35,7 @@ public class MobCtrler : MonoBehaviour
         context._characterController.Move(Vector3.down * 9.8f * Time.deltaTime);
     }
 
-    protected void Move(Vector3 targetDir)
+    public void Move(Vector3 targetDir)
     {
         // アクション中は移動しない
         if(! actable) return;
@@ -67,7 +66,7 @@ public class MobCtrler : MonoBehaviour
 
         while (sec < 0.1f)
         {
-            context._characterController.Move(targetDir * 20 * Time.deltaTime);
+            context._characterController.Move(dir * 20 * Time.deltaTime);
 
             sec += Time.deltaTime;
 
@@ -121,6 +120,14 @@ public class MobCtrler : MonoBehaviour
         // Exceute関数をUniTask型からVoid型にしたので、他の方法で待機する必要がある
         currentAction.Execute(context, currentDir);
 
+        // 1フレーム待機
+        await UniTask.Yield();
+
+        // 再生中のアニメーションの時間を取得
+        float animationTime = context._animator.GetCurrentAnimatorStateInfo(0).length;
+        // その時間分待機
+        await UniTask.Delay((int)(animationTime * 1000));
+
         // アクション終了後、currentActionを空に
         currentAction = null;
 
@@ -133,7 +140,7 @@ public class MobCtrler : MonoBehaviour
         if (currentAction == null) return;
 
         // targetDirの扱いどうにかしないと絶対バグる
-        currentAction.Action(context, targetDir);
+        currentAction.Action(context, currentDir);
     }
 
     public async UniTaskVoid KnockBack()
