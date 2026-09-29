@@ -32,6 +32,9 @@ public class MobContext : MonoBehaviour
     // 攻撃当たり判定の際などに必要
     public bool isPlayerSide = true;
 
+    // 各モブがターゲットを持つようにする
+    public MobContext targetEnemy;
+
     private void Awake()
     {
         OnInitialize();

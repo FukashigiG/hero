@@ -16,11 +16,20 @@ public class PlayerCtrler : MonoBehaviour
     [SerializeField] ActionBase action_X;
     ActionBase action_Y;
 
+    // 索敵用：GC Alloc（メモリ割り当て）を防ぐためのバッファ
+    private readonly Collider[] _hitColliders = new Collider[64];
+
     private void Update()
     {
         Vector3 inputDir = GetInput();
 
         playerContext.controlTarget.SetInputVector(inputDir);
+
+        if(true)
+        {
+            // ターゲット敵探索、どこで処理しようね
+            // 操作対象のmobContextのターゲットを上書きしようとする感じか、一旦
+        }
     }
 
     void OnAction_A()

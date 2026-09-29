@@ -18,11 +18,24 @@ public class Act_Attack : ActionBase
 
     public override void Execute(MobContext actor, Vector3 dir)
     {
+        // PlayerContext.Instance.targetEnemy != nullだとお供もプレイヤーのターゲット狙っちゃうね
+
+        // ターゲットがいるなら、
+        if (actor.targetEnemy != null)
+        {
+            // 方向ベクトルをターゲットの方へ変える
+
+            // その方向に進む
+            // TODO:距離測って適切な量移動できるようにする
+            actor._mobCtrler.MoveTask(dir, 2, 0.05f).Forget();
+        }
+
+        // 指定の方向へ即座に向く
         Quaternion targetRotation = Quaternion.LookRotation(dir, Vector3.up);
         actor._body.transform.rotation = targetRotation;
 
         // if(ターゲットがいたら)みたいのをつける
-        actor._mobCtrler.MoveTask(dir, 2, 0.05f).Forget();
+        
 
         actor._animator.Play(AnimID);
     }

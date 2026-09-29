@@ -10,6 +10,20 @@ public class PlayerContext : MonoBehaviour
 
     public PlayerCharaCtrler controlTarget {  get; private set; }
 
+    public static PlayerContext Instance;
+
+    private void Awake()
+    {
+        if(Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(this.gameObject);
+        }
+    }
+
     private void Start()
     {
         controlTarget = partyMembers[0];
