@@ -50,6 +50,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MobContext
   am: {fileID: 7373477637116409325}
+  ae: {fileID: 5827493207363682695}
   body: {fileID: 4538736930696355618}
   isPlayerSide: 1
 --- !u!114 &4282943548970836330
@@ -84,8 +85,8 @@ MonoBehaviour:
   action_A: {fileID: 11400000, guid: d579a08307439604b84000feee5bcc63, type: 2}
   action_B: {fileID: 11400000, guid: ba31a4b55e7e366459d2bcd736942590, type: 2}
   action_X: {fileID: 11400000, guid: a5fff63fa1bbb4042971b36c85bc4d8d, type: 2}
-  targetDir: {x: 0, y: 0, z: 0}
   controledByPlayer: 0
+  ctrlerler: {fileID: 0}
 --- !u!143 &189861892713163484
 CharacterController:
   m_ObjectHideFlags: 0

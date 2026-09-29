@@ -6,7 +6,12 @@ public class Act_Rolling : ActionBase
 {
     public override void Execute(MobContext actor, Vector3 dir)
     {
-        actor._mobCtrler.MoveTask(dir).Forget();
+        // ここで直接_bodyのrotationいじるのもどうなん
+        // MobCtrlerにそういう関数持たせるのもアリでは
+        Quaternion targetRotation = Quaternion.LookRotation(dir, Vector3.up);
+        actor._body.transform.rotation = targetRotation;
+
+        actor._mobCtrler.MoveTask(dir, 4f, 0.7f).Forget();
 
         actor._animator.Play("Act_Rolling");
 

@@ -1,5 +1,6 @@
 ﻿using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UniRx;
 
 public class MobCtrler : MonoBehaviour
 {
@@ -15,6 +16,9 @@ public class MobCtrler : MonoBehaviour
     [SerializeField] ActionBase action_B;
     [SerializeField] ActionBase action_X;
 
+    // 移動方向の入力ベクトル
+    Vector3 inputVec;
+
     // 現在キャラの向いてる方向
     Vector3 currentDir = Vector3.forward;
 
@@ -28,45 +32,64 @@ public class MobCtrler : MonoBehaviour
     private void Start()
     {
         // AnimEventorのサブジェクトを購読して、currentActionのAction()を呼ぶ
+
+        context._animEventer.onAction.Subscribe(x =>ActAction()).AddTo(this);
+        context._animEventer.onRelease.Subscribe(x =>ActRelease()).AddTo(this);
     }
 
     protected virtual void Update()
     {
         context._characterController.Move(Vector3.down * 9.8f * Time.deltaTime);
-    }
 
-    public void Move(Vector3 targetDir)
-    {
-        // アクション中は移動しない
-        if(! actable) return;
-        if (currentAction != null) return;
+        // アクション中は入力を0として扱う（移動しない）
+        if (!actable || currentAction != null) inputVec = Vector3.zero;
 
-        if (targetDir != Vector3.zero) currentDir = targetDir;
-
-        context._characterController.Move(targetDir * context._status.MoveSpeed * Time.deltaTime);
-
-        if (targetDir != Vector3.zero)
+        // 
+        if (inputVec != Vector3.zero)
         {
+            context._characterController.Move(inputVec * context._status.MoveSpeed * Time.deltaTime);
+
             // ボディの回転
-            Quaternion targetRotation = Quaternion.LookRotation(targetDir, Vector3.up);
+            Quaternion targetRotation = Quaternion.LookRotation(inputVec, Vector3.up);
 
             body.rotation = Quaternion.RotateTowards(
                 body.rotation, //現在の角度
                 targetRotation, // 目的の角度
                 1000f * Time.deltaTime // 1フレあたりの最大回転角
             );
+
+            // 現在の向きを更新
+            currentDir = inputVec;
         }
 
-        context._animator.SetFloat("Move", targetDir.magnitude);
+        context._animator.SetFloat("Move", inputVec.magnitude);
     }
 
-    public async UniTask MoveTask(Vector3 dir)
+    public void SetInputVector(Vector3 v)
     {
+        // y成分を消す
+        v.y = 0f;
+
+        // 正規化したものをinputVecに代入
+        inputVec = v.normalized;
+    }
+
+    /// <summary>
+    /// 通常の移動とは異なる、一定時間指定の方向に移動する処理
+    /// </summary>
+    /// <param name="dir">方向</param>
+    /// <param name="range">最終的な移動量</param>
+    /// <param name="time">移動にかける時間</param>
+    /// <returns></returns>
+    public async UniTask MoveTask(Vector3 dir, float range = 2, float time = 0.1f)
+    {
+        dir = dir.normalized;
+
         float sec = 0;
 
-        while (sec < 0.1f)
+        while (sec < time)
         {
-            context._characterController.Move(dir * 20 * Time.deltaTime);
+            context._characterController.Move(dir * range / time * Time.deltaTime);
 
             sec += Time.deltaTime;
 
@@ -77,7 +100,7 @@ public class MobCtrler : MonoBehaviour
     // 技実行関数
     // 引数stringなのは実装雑過ぎかも
     // 将来的には技データを引数にしたほうがええかも？
-    public async UniTask Action(string X)
+    public void Action(string X, Vector3 dir)
     {
         // 行動不能ならリターン
         if(! actable) return;
@@ -119,28 +142,27 @@ public class MobCtrler : MonoBehaviour
         // アクションを待機
         // Exceute関数をUniTask型からVoid型にしたので、他の方法で待機する必要がある
         currentAction.Execute(context, currentDir);
-
-        // 1フレーム待機
-        await UniTask.Yield();
-
-        // 再生中のアニメーションの時間を取得
-        float animationTime = context._animator.GetCurrentAnimatorStateInfo(0).length;
-        // その時間分待機
-        await UniTask.Delay((int)(animationTime * 1000));
-
-        // アクション終了後、currentActionを空に
-        currentAction = null;
-
-        Debug.Log("Fin");
     }
 
-    // アニメーションイベントの購読で呼ばれる関数
-    void XXX()
+    // アニメーションイベント:アクションの購読で呼ばれる関数
+    void ActAction()
     {
         if (currentAction == null) return;
 
         // targetDirの扱いどうにかしないと絶対バグる
         currentAction.Action(context, currentDir);
+
+        Debug.Log("Action");
+    }
+
+    // アニメーションイベント:リリースの購読で呼ばれる関数
+    void ActRelease()
+    {
+        if (currentAction == null) return;
+
+        currentAction = null;
+
+        Debug.Log("Release");
     }
 
     public async UniTaskVoid KnockBack()

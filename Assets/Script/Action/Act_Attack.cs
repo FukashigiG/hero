@@ -18,8 +18,11 @@ public class Act_Attack : ActionBase
 
     public override void Execute(MobContext actor, Vector3 dir)
     {
+        Quaternion targetRotation = Quaternion.LookRotation(dir, Vector3.up);
+        actor._body.transform.rotation = targetRotation;
+
         // if(ターゲットがいたら)みたいのをつける
-        actor._mobCtrler.MoveTask(dir).Forget();
+        actor._mobCtrler.MoveTask(dir, 2, 0.05f).Forget();
 
         actor._animator.Play(AnimID);
     }

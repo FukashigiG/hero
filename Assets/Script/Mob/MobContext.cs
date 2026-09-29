@@ -13,6 +13,9 @@ public class MobContext : MonoBehaviour
     public Animator _animator => am;
     [SerializeField] Animator am;
 
+    public AnimEventer _animEventer => ae;
+    [SerializeField] AnimEventer ae;
+
     public MobStatus _status => st;
     MobStatus st;
 
