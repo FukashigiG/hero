@@ -6334,6 +6334,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerChara
       objectReference: {fileID: 0}
+    - target: {fileID: 5003541381167416933, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
+      propertyPath: targetEnemy
+      value: 
+      objectReference: {fileID: 8760400001783046809}
     - target: {fileID: 6163103014656218948, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -8244,6 +8248,7 @@ MonoBehaviour:
   ae: {fileID: 7799246304575858043}
   body: {fileID: 153054439689026526}
   isPlayerSide: 0
+  targetEnemy: {fileID: 0}
 --- !u!114 &8760400001783046810
 MonoBehaviour:
   m_ObjectHideFlags: 0
