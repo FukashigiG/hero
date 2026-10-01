@@ -26,7 +26,6 @@ public class Act_Attack : ActionBase
             // 方向ベクトルをターゲットの方へ変える
 
             // その方向に進む
-            // TODO:距離測って適切な量移動できるようにする
 
             Vector3 actorPos = actor.transform.position;
             actorPos.y = 0;
@@ -39,22 +38,18 @@ public class Act_Attack : ActionBase
 
             // 距離があまりにも遠かったらif (actor.targetEnemy != null)を抜け出す
             // と思ったけど実装方法がわからかったので、（N以内なら）で実装
-            if (length <= 10)
+            if (length <= 4.4f)
             {
                 // 方向ベクトルを上書き
                 dir = (targetPos - actorPos).normalized;
 
                 // 距離だけ移動(その距離まんま移動するとめり込むかもなのですこし短くしてる)
-                actor._mobCtrler.MoveTask(dir, length - 2f, 0.05f).Forget();
+                actor._mobCtrler.MoveTask(dir, length - 1f, 0.05f).Forget();
             }
         }
 
         // 指定の方向へ即座に向く
-        Quaternion targetRotation = Quaternion.LookRotation(dir, Vector3.up);
-        actor._body.transform.rotation = targetRotation;
-
-        // if(ターゲットがいたら)みたいのをつける
-        
+        actor._mobCtrler.UpdateRotate(dir, true);
 
         actor._animator.Play(AnimID);
     }

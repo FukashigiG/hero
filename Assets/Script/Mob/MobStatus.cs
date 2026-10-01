@@ -13,7 +13,7 @@ public class MobStatus : MonoBehaviour
 
     public void GetAttack(bool isKB)
     {
-        if (isKB) context._mobCtrler.KnockBack().Forget();
+        if (isKB) context._mobCtrler.KnockBack();
 
         hp--;
     }

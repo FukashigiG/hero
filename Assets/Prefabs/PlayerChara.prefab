@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 7012029483264086158}
   - component: {fileID: 189861892713163484}
   - component: {fileID: 3473647229949509495}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: PlayerChara
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -53,6 +53,7 @@ MonoBehaviour:
   ae: {fileID: 5827493207363682695}
   body: {fileID: 4538736930696355618}
   isPlayerSide: 1
+  targetEnemy: {fileID: 0}
 --- !u!114 &4282943548970836330
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -85,8 +86,7 @@ MonoBehaviour:
   action_A: {fileID: 11400000, guid: d579a08307439604b84000feee5bcc63, type: 2}
   action_B: {fileID: 11400000, guid: ba31a4b55e7e366459d2bcd736942590, type: 2}
   action_X: {fileID: 11400000, guid: a5fff63fa1bbb4042971b36c85bc4d8d, type: 2}
-  controledByPlayer: 0
-  ctrlerler: {fileID: 0}
+  player: {fileID: 0}
 --- !u!143 &189861892713163484
 CharacterController:
   m_ObjectHideFlags: 0

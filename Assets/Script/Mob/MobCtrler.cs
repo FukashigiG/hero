@@ -9,8 +9,6 @@ public class MobCtrler : MonoBehaviour
 
     [SerializeField] Transform body;
 
-    [SerializeField] float moveForceMultiplier = 20;
-
     // 仮でインスペクタから技データを当てはめてるが、後々自身のキャラクターデータ上の技を参照するようにしたい
     [SerializeField] ActionBase action_A;
     [SerializeField] ActionBase action_B;
@@ -20,6 +18,7 @@ public class MobCtrler : MonoBehaviour
     Vector3 inputVec;
 
     // 現在キャラの向いてる方向
+    // これcontextに持たせるべきじゃない？
     Vector3 currentDir = Vector3.forward;
 
     // 再生中のアクションがあるかとは別
@@ -44,22 +43,14 @@ public class MobCtrler : MonoBehaviour
         // アクション中は入力を0として扱う（移動しない）
         if (!actable || currentAction != null) inputVec = Vector3.zero;
 
-        // 
+        // 入力があるなら
         if (inputVec != Vector3.zero)
         {
+            // 移動
             context._characterController.Move(inputVec * context._status.MoveSpeed * Time.deltaTime);
 
-            // ボディの回転
-            Quaternion targetRotation = Quaternion.LookRotation(inputVec, Vector3.up);
-
-            body.rotation = Quaternion.RotateTowards(
-                body.rotation, //現在の角度
-                targetRotation, // 目的の角度
-                1000f * Time.deltaTime // 1フレあたりの最大回転角
-            );
-
-            // 現在の向きを更新
-            currentDir = inputVec;
+            // ボディの回転 なめらかモード
+            UpdateRotate(inputVec, false);
         }
 
         context._animator.SetFloat("Move", inputVec.magnitude);
@@ -72,6 +63,31 @@ public class MobCtrler : MonoBehaviour
 
         // 正規化したものをinputVecに代入
         inputVec = v.normalized;
+    }
+
+    /// <summary>
+    /// キャラの向いてる方向を更新するための関数
+    /// </summary>
+    /// <param name="dir">向く方向（ワールド基準）</param>
+    /// <param name="immediately">一瞬でその方向を向くか、なめらかに回転するか</param>
+    public void UpdateRotate(Vector3 dir, bool immediately)
+    {
+        currentDir = dir;
+
+        Quaternion rotate = Quaternion.LookRotation(dir, Vector3.up);
+
+        if (immediately)
+        {
+            body.rotation = rotate;
+        }
+        else
+        {
+            body.rotation = Quaternion.RotateTowards(
+                body.rotation, //現在の角度
+                rotate, // 目的の角度
+                1000f * Time.deltaTime // 1フレあたりの最大回転角
+            );
+        }
     }
 
     /// <summary>
@@ -106,21 +122,9 @@ public class MobCtrler : MonoBehaviour
         if(! actable) return;
 
         // 既にアクション中の場合、
-        if(currentAction != null)
-        {
-            if (currentAction.Released)
-            {
-                // そのアクションがリリース可能ならそれを即座にキャンセル
-                currentAction.Cancel();
-            }
-            else
-            {
-                // リリース可能でないならリターン
-                return;
-            }
-        }
+        if(currentAction != null) return;
 
-        switch(X)
+        switch (X)
         {
             case "A":
                 currentAction = Instantiate(action_A);
@@ -149,40 +153,23 @@ public class MobCtrler : MonoBehaviour
     {
         if (currentAction == null) return;
 
-        // targetDirの扱いどうにかしないと絶対バグる
         currentAction.Action(context, currentDir);
-
-        Debug.Log("Action");
     }
 
     // アニメーションイベント:リリースの購読で呼ばれる関数
     void ActRelease()
     {
-        if (currentAction == null) return;
+        if (currentAction != null) currentAction = null;
 
-        currentAction = null;
-
-        Debug.Log("Release");
+        if (!actable) actable = true;
     }
 
-    public async UniTaskVoid KnockBack()
+    public void KnockBack()
     {
-        if(! actable) return;
-
         actable = false;
 
-        // 現在再生中のアクションを中断（キャンセル）
-        // 中断させんならアニメーションイベント仕込む方がええか？
-        // んでもそれだと同じモーションで違う技とかの場合色々めんどくさくない？　技の威力とかどこに持たせて置いておくみたいな
-        if(currentAction != null) currentAction.Cancel();
-
         // ノックバックアニメーションの再生
-        context._animator.Play("KnockBack");
-
-        // アニメーション中は無敵（後でもいいかも）
-
-        await UniTask.Delay(1000);
-
-        actable = true;
+        // 下２個の引数を付けることで再再生が可能となる
+        context._animator.Play("KnockBack", 0, 0);
     }
 }
