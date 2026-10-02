@@ -34,6 +34,9 @@ public class MobCtrler : MonoBehaviour
 
         context._animEventer.onAction.Subscribe(x =>ActAction()).AddTo(this);
         context._animEventer.onRelease.Subscribe(x =>ActRelease()).AddTo(this);
+
+        context._status.onKnockBack.Subscribe(x => KnockBack()).AddTo(this);
+        context._status.onDie.Subscribe(x => KnockBack()).AddTo(this);
     }
 
     protected virtual void Update()
@@ -164,12 +167,18 @@ public class MobCtrler : MonoBehaviour
         if (!actable) actable = true;
     }
 
-    public void KnockBack()
+    void KnockBack()
     {
         actable = false;
 
         // ノックバックアニメーションの再生
         // 下２個の引数を付けることで再再生が可能となる
         context._animator.Play("KnockBack", 0, 0);
+    }
+
+    protected virtual void Die()
+    {
+        // 死亡時の処理
+        // 敵モブか自キャラかによって異なりそうなため継承先に記述してもらう
     }
 }
