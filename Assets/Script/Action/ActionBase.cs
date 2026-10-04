@@ -2,18 +2,21 @@
 using System.Threading;
 using UnityEngine;
 
-public abstract class ActionBase : ScriptableObject
+public abstract class ActionBase
 {
-    // 再び行動可能となるまでの時間
-    // タイミングをアニメーションイベントに移行し次第消す
-    [SerializeField] protected float sec_ReleaseAct = 0.5f;
-    [SerializeField] protected float sec_ReleaseMove = 0.5f;
+    int power;
 
     // 技の実行関数
     // 技を使用した瞬間に呼ばれる
-    public abstract void Execute(MobContext actor, Vector3 dir);
+    public abstract void Execute(MobContext actor, Vector3 dir, int comboCount = 1);
 
     // 技の本効果処理
     // 攻撃モーションにおける、攻撃を繰り出す瞬間のタイミングなど
     public abstract void Action(MobContext actor, Vector3 dir);
+
+    // コンストラクタ代わりの初期化処理
+    public virtual void Initialize(ActionData data)
+    {
+        power = data.Power;
+    }
 }

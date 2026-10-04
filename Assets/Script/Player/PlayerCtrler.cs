@@ -1,6 +1,7 @@
 ﻿using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UniRx;
 
 public class PlayerCtrler : MonoBehaviour
 {
@@ -10,14 +11,6 @@ public class PlayerCtrler : MonoBehaviour
 
     // 現在向いてる方向
     Vector3 _dir;
-
-    [SerializeField] ActionBase action_A;
-    [SerializeField] ActionBase action_B;
-    [SerializeField] ActionBase action_X;
-    ActionBase action_Y;
-
-    // 索敵用：GC Alloc（メモリ割り当て）を防ぐためのバッファ
-    private readonly Collider[] _hitColliders = new Collider[64];
 
     private void Update()
     {
@@ -34,22 +27,22 @@ public class PlayerCtrler : MonoBehaviour
 
     void OnAction_A()
     {
-        playerContext.controlTarget.Action("A", GetInput());
+        playerContext.controlTarget.Action(0, GetInput());
     }
 
     void OnAction_B()
     {
-        playerContext.controlTarget.Action("B", GetInput());
+        playerContext.controlTarget.Action(1, GetInput());
     }
 
     void OnAction_X()
     {
-        playerContext.controlTarget.Action("X", GetInput());
+        playerContext.controlTarget.Action(2, GetInput());
     }
 
     void OnAction_Y()
     {
-        playerContext.controlTarget.Action("Y", GetInput());
+        playerContext.controlTarget.Action(3, GetInput());
     }
 
     void OnChangeMember()

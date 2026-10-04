@@ -7,9 +7,15 @@ public class MobStatus : MonoBehaviour
     // MonoBehaviourである必要無くね？
     // 否、ある　攻撃側がTryGetComponent（）とかでダメージを与えられるものか判定するため
 
-    int hp = 4;
 
-    bool isAlive => hp > 0;
+    MobContext context;
+
+    int hp = 4;
+    int power;
+    int defense;
+
+
+    public bool isAlive => hp > 0;
 
     public float MoveSpeed => moveSpeed;
     [SerializeField] float moveSpeed;
@@ -22,19 +28,16 @@ public class MobStatus : MonoBehaviour
     public IObservable<Unit> onDie => subject_OnDie;
     Subject<Unit> subject_OnDie = new();
 
-
-    [SerializeField] MobContext context;
-
-
-
+    public void Initialize(MobContext mobContext)
+    {
+        context = mobContext;
+    }
+    
     public void GetAttack(bool isKB)
     {
         if (!isAlive) return;
 
-        // 通知を出す
-        if (isKB) subject_OnKnockBack.OnNext(Unit.Default);
-
-        hp--;
+        Damage(1);
 
         if(hp <= 0)
         {
@@ -43,10 +46,14 @@ public class MobStatus : MonoBehaviour
             // 死んだ通知を出す
             subject_OnDie.OnNext(Unit.Default);
         }
+        else
+        {
+            if (isKB) subject_OnKnockBack.OnNext(Unit.Default);
+        }
     }
 
-    public void Damage()
+    public void Damage(int damagePoint)
     {
-
+        hp -= damagePoint;
     }
 }

@@ -1,10 +1,9 @@
 ﻿using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-[CreateAssetMenu(menuName = "GameData/Action/Rolling")]
 public class Act_Rolling : ActionBase
 {
-    public override void Execute(MobContext actor, Vector3 dir)
+    public override void Execute(MobContext actor, Vector3 dir, int comboCount = 1)
     {
         // ここで直接_bodyのrotationいじるのもどうなん
         // MobCtrlerにそういう関数持たせるのもアリでは

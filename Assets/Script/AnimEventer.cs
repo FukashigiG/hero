@@ -4,11 +4,15 @@ using UnityEngine;
 
 public class AnimEventer : MonoBehaviour
 {
+    // アニメーションの、アクションのタイミングの通知
     public IObservable<Unit> onAction => subject_OnAction;
     Subject<Unit> subject_OnAction = new();
 
+    // アニメーションの、リリースのタイミングの通知
     public IObservable<Unit> onRelease => subject_OnRelease;
     Subject<Unit> subject_OnRelease = new();
+
+    
 
     // アニメーションから呼ばれる
     public void ActionPoint()
@@ -21,4 +25,6 @@ public class AnimEventer : MonoBehaviour
     {
         subject_OnRelease.OnNext(Unit.Default);
     }
+
+    
 }

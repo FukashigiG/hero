@@ -1,0 +1,29 @@
+﻿using System;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEngine;
+
+public static class ActionFactory
+{
+    private static readonly Dictionary<int, Func<ActionBase>> Registry = new()
+    {
+        {0, () => new  Act_Rolling()},
+        {1, () => new Act_Attack_Normal()},
+        {2, () => new Act_Attack_Around()},
+        {3, () => new Act_Attack_Dash()}
+    };
+
+    public static ActionBase CreateAction(ActionData data)
+    {
+        if(Registry.TryGetValue(data.ActTypeID, out var act))
+        {
+            ActionBase action = act();
+
+            action.Initialize(data);
+
+            return action;
+        }
+
+        throw new ArgumentException($"未定義のTypeKeyです: {0}");
+    }
+}

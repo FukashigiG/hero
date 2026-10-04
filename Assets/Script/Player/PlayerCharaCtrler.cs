@@ -4,8 +4,14 @@ public class PlayerCharaCtrler : MobCtrler
 {
     bool controledByPlayer = false;
 
-    // 仮
-    [SerializeField] PlayerContext player;
+    PlayerContext player;
+
+    public override void Initialize(MobContext _context)
+    {
+        base.Initialize(_context);
+
+        player = PlayerContext.Instance;
+    }
 
     protected override void Update()
     {

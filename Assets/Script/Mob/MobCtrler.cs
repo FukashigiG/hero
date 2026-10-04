@@ -1,18 +1,14 @@
 ﻿using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UniRx;
+using System.Threading;
+using System.Linq;
 
 public class MobCtrler : MonoBehaviour
 {
-    // 仮でSF付けてる
-    [SerializeField] protected MobContext context;
+    public MobContext context {  get; protected set; }
 
-    [SerializeField] Transform body;
-
-    // 仮でインスペクタから技データを当てはめてるが、後々自身のキャラクターデータ上の技を参照するようにしたい
-    [SerializeField] ActionBase action_A;
-    [SerializeField] ActionBase action_B;
-    [SerializeField] ActionBase action_X;
+    Transform body;
 
     // 移動方向の入力ベクトル
     Vector3 inputVec;
@@ -28,19 +24,114 @@ public class MobCtrler : MonoBehaviour
     // actableの代わりにこれがnullならとかで判定させんのもアリでは
     ActionBase currentAction;
 
-    private void Start()
+    class ActionControl
     {
-        // AnimEventorのサブジェクトを購読して、currentActionのAction()を呼ぶ
+        // 本当はActionBase自体を持つのではなく、それの元となる情報を保持し、それを元にAction関数内でインスタンスを作成したい
+        public ActionData actionData;
 
-        context._animEventer.onAction.Subscribe(x =>ActAction()).AddTo(this);
-        context._animEventer.onRelease.Subscribe(x =>ActRelease()).AddTo(this);
+        // 再発動までのクールタイム
+        // UniTaskで管理する方法も考えたが、他の場所から干渉できるようにUpDate内で管理してる
+        // UniTaskでも「while(cooltime <= 0)」みたいにすればイケるっちゃいけるか
+        public float cooltime;
+
+        // 現在のコンボ数の状態
+        public int comboCount;
+
+        // コンボ受付時間かのフラグ
+        public bool onComboTime;
+
+        // 2種の変数を合成した、現在コンボ可能かのプロパティ
+        public bool combable => onComboTime && comboCount < actionData.Combo;
+
+        CancellationTokenSource cts = new CancellationTokenSource();
+        CancellationToken token;
+
+        // この時間以内であればコンボで技を連続して使用できる
+        // コンボタイマーは外部からいじられない想定なのでUniTaksで実装
+        public async UniTask ComboTimer()
+        {
+            // ctsをリセット
+            cts.Cancel();
+            cts.Dispose();
+            cts = new CancellationTokenSource();
+            token = cts.Token;
+
+            onComboTime = true;
+
+            try
+            {
+                await UniTask.Delay((int)(1000 * 0.8f), cancellationToken: token);
+
+                onComboTime = false;
+                comboCount = 0;
+            }
+            catch
+            {
+                Debug.Log("Cancel!!!");
+            }
+        }
+
+        public void ResetCoolTime()
+        {
+            cooltime = actionData.CoolTime;
+        }
+
+        // コンストラクタ
+        public ActionControl(ActionData d)
+        {
+            actionData = d;
+
+            cooltime = 0;
+
+            comboCount = 0;
+
+            onComboTime = false;
+        }
+    }
+
+    // 自分が扱う各技とクールタイムなどの情報
+    ActionControl[] actions = new ActionControl[4];
+
+    // ターゲット探索用
+    Collider[] searchResults = new Collider[10]; // 最大10体まで取得できるバッファ（使い回すことでGCゼロ）
+
+    // 初期化処理
+    public virtual void Initialize(MobContext _context)
+    {
+        context = _context;
+
+        body = _context._body;
+
+        context._animEventer.onAction.Subscribe(x => ActAction()).AddTo(this);
+        context._animEventer.onRelease.Subscribe(x => ActRelease()).AddTo(this);
 
         context._status.onKnockBack.Subscribe(x => KnockBack()).AddTo(this);
-        context._status.onDie.Subscribe(x => KnockBack()).AddTo(this);
+        context._status.onDie.Subscribe(x => Die()).AddTo(this);
+
+        actions[0] = new ActionControl(_context.charaData.Action_A);
+        actions[1] = new ActionControl(_context.charaData.Action_B);
+        actions[2] = new ActionControl(_context.charaData.Action_X);
+        actions[3] = new ActionControl(_context.charaData.Action_Y);
+
+        SearchTargetTask().Forget();
     }
 
     protected virtual void Update()
     {
+        // 各技のクールタイムを経過させる
+        foreach(var a in actions)
+        {
+            if(a.cooltime >= 0)
+            {
+                a.cooltime -= Time.deltaTime;
+                if(a.cooltime < 0) a.cooltime = 0; 
+            }
+        }
+
+        // 以降の処理は死んでたらスキップ
+        if(! context._status.isAlive) return;
+
+        // 下向きのMove　落下処理
         context._characterController.Move(Vector3.down * 9.8f * Time.deltaTime);
 
         // アクション中は入力を0として扱う（移動しない）
@@ -56,6 +147,7 @@ public class MobCtrler : MonoBehaviour
             UpdateRotate(inputVec, false);
         }
 
+        // アニメーターに移動量を渡す
         context._animator.SetFloat("Move", inputVec.magnitude);
     }
 
@@ -93,6 +185,45 @@ public class MobCtrler : MonoBehaviour
         }
     }
 
+    // ターゲット探索
+    async UniTaskVoid SearchTargetTask()
+    {
+        while (context._status.isAlive)
+        {
+            await UniTask.Delay(100);
+
+            if(! context._status.isAlive) return;
+
+            if (context.targetEnemy != null) continue;
+
+            Vector3 size = new Vector3(4, 0.8f, 4);
+
+            LayerMask targetLayer = context.isPlayerSide ? LayerMask.GetMask("EnemyChara"): LayerMask.GetMask("PlayerChara");
+
+            int count = Physics.OverlapBoxNonAlloc
+            (
+                transform.position, size, searchResults, Quaternion.LookRotation(currentDir, Vector3.up), targetLayer
+            );
+
+            if (count <= 0) continue;
+
+            float clothset = float.MaxValue;
+            GameObject closestEnemy = null;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (searchResults[i] != null)
+                {
+                    float dist = Vector3.Distance(transform.position, searchResults[i].transform.position);
+
+                    if(dist < clothset) closestEnemy = searchResults[i].gameObject;
+                }
+            }
+
+            if(closestEnemy.TryGetComponent(out MobContext cxt)) context.targetEnemy = cxt;
+        }
+    }
+
     /// <summary>
     /// 通常の移動とは異なる、一定時間指定の方向に移動する処理
     /// </summary>
@@ -119,36 +250,44 @@ public class MobCtrler : MonoBehaviour
     // 技実行関数
     // 引数stringなのは実装雑過ぎかも
     // 将来的には技データを引数にしたほうがええかも？
-    public void Action(string X, Vector3 dir)
+    public void Action(int id, Vector3 dir)
     {
+        ActionControl target_A = actions[id];
+
+        // idの値が４以上なら無視（技は0~3までの4つのみの想定なので）
+        if (id >= 4) return;
+
         // 行動不能ならリターン
         if(! actable) return;
 
-        // 既にアクション中の場合、
+        // 既にアクション中の場合もリターン
         if(currentAction != null) return;
 
-        switch (X)
+        // 指定の技のクールタイムが残ってるかつそれ以上コンボ不可ならリターン
+        if (! target_A.combable && target_A.cooltime > 0f)
         {
-            case "A":
-                currentAction = Instantiate(action_A);
-                break;
-
-            case "B":
-                currentAction = Instantiate(action_B);
-                break;
-
-            case "X":
-                currentAction = Instantiate(action_X);
-                break;
-
-            default:
-                currentAction = Instantiate(action_A);
-                break;
+            return;
         }
 
-        // アクションを待機
-        // Exceute関数をUniTask型からVoid型にしたので、他の方法で待機する必要がある
-        currentAction.Execute(context, currentDir);
+
+
+        // コンボを時間経過でリセットする必要アリ
+
+        target_A.ComboTimer().Forget();
+
+
+        // actions[id]をもとにインスタンス新規作成
+        // それを通知で渡して～みたいのをしたい
+        currentAction = ActionFactory.CreateAction(target_A.actionData);
+
+        // クールタイムリセット
+        target_A.ResetCoolTime();
+
+        // コンボ加算
+        target_A.comboCount++;
+
+        // アクションを実行
+        currentAction.Execute(context, currentDir, target_A.comboCount);
     }
 
     // アニメーションイベント:アクションの購読で呼ばれる関数
