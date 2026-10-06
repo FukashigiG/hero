@@ -824,7 +824,9 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols: {}
-  additionalCompilerArguments: {}
+  additionalCompilerArguments:
+    Standalone:
+    - -langversion:preview
   platformArchitecture: {}
   scriptingBackend:
     Android: 1
