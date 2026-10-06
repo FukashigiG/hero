@@ -2,6 +2,11 @@
 using System.Threading;
 using UnityEngine;
 
+public enum ActionUsageType
+{
+    Normal, Charge, Press
+}
+
 public abstract class ActionBase
 {
     int power;

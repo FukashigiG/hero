@@ -3855,7 +3855,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c4a12b5c80e01d47ae5de91c8a76580, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ActionDataReader
-  csvFile: {fileID: 4900000, guid: 15577d07d37258342b446c90b23738fb, type: 3}
+  csv_ActionData: {fileID: 4900000, guid: 15577d07d37258342b446c90b23738fb, type: 3}
+  csv_ActionClassData: {fileID: 4900000, guid: 7f8b4eaf3a1d9384b9eb89d2ab1c40a6, type: 3}
 --- !u!4 &913484526
 Transform:
   m_ObjectHideFlags: 0

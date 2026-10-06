@@ -41,7 +41,7 @@ public class MobCtrler : MonoBehaviour
         public bool onComboTime;
 
         // 2種の変数を合成した、現在コンボ可能かのプロパティ
-        public bool combable => onComboTime && comboCount < actionData.Combo;
+        public bool combable => onComboTime && comboCount < actionData.ActClassInfo.Combo;
 
         CancellationTokenSource cts = new CancellationTokenSource();
         CancellationToken token;
@@ -58,17 +58,10 @@ public class MobCtrler : MonoBehaviour
 
             onComboTime = true;
 
-            try
-            {
-                await UniTask.Delay((int)(1000 * 0.8f), cancellationToken: token);
+            await UniTask.Delay((int)(1000 * 0.8f), cancellationToken: token);
 
-                onComboTime = false;
-                comboCount = 0;
-            }
-            catch
-            {
-                Debug.Log("Cancel!!!");
-            }
+            onComboTime = false;
+            comboCount = 0;
         }
 
         public void ResetCoolTime()

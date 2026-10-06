@@ -15,7 +15,7 @@ public static class ActionFactory
 
     public static ActionBase CreateAction(ActionData data)
     {
-        if(Registry.TryGetValue(data.ActTypeID, out var act))
+        if(Registry.TryGetValue(data.ActClassInfo.ID, out var act))
         {
             ActionBase action = act();
 
