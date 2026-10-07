@@ -85,6 +85,15 @@ public class MobCtrler : MonoBehaviour
     // 自分が扱う各技とクールタイムなどの情報
     ActionControl[] actions = new ActionControl[4];
 
+    // 現在のチャージ対象の技
+    ActionData chargeTarget = null;
+
+    // 現在のチャージ量、割合
+    float chargeValue = 0;
+
+    // 現在チャージ中かのフラグ
+    bool isCharging => chargeTarget != null;
+
     // ターゲット探索用
     Collider[] searchResults = new Collider[10]; // 最大10体まで取得できるバッファ（使い回すことでGCゼロ）
 
@@ -262,10 +271,23 @@ public class MobCtrler : MonoBehaviour
             return;
         }
 
+        //現在チャージ中の場合、
+        if (isCharging)
+        {
+            // 入力された技がキャンセルを中断して実行できるものなら、
+            if (target_A.actionData.ActClassInfo.ChargeCancellable)
+            {
+                // チャージをキャンセル
+            }
+            else // そうでないなら、リターン
+            {
+                return;
+            }
+        }
 
 
-        // コンボを時間経過でリセットする必要アリ
-
+        // 対象の技のコンボタイマーを起動
+        // 
         target_A.ComboTimer().Forget();
 
 
@@ -306,6 +328,39 @@ public class MobCtrler : MonoBehaviour
         // ノックバックアニメーションの再生
         // 下２個の引数を付けることで再再生が可能となる
         context._animator.Play("KnockBack", 0, 0);
+    }
+
+    void StartActionCharge(int id)
+    {
+        ActionControl target_A = actions[id];
+
+        // idの値が４以上なら無視（技は0~3までの4つのみの想定なので）
+        if (id >= 4) return;
+
+        // 行動不能ならリターン
+        if (!actable) return;
+
+        // 既にアクション中の場合もリターン
+        if (currentAction != null) return;
+
+        // 既に他のものをチャージ中ならリターン
+        if (isCharging) return;
+
+        // 指定の技のクールタイムが残ってるならリターン
+        if (target_A.cooltime > 0f) return;
+
+        // 指定の技がチャージできるタイプのものでなければリターン
+        if(target_A.actionData.ActClassInfo.UsageType != ActionUsageType.Charge) return;
+
+
+    }
+
+    void ChargeCancel()
+    {
+        if(! isCharging) return;
+
+        chargeTarget = null;
+        chargeValue = 0;
     }
 
     protected virtual void Die()
