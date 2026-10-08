@@ -17,85 +17,32 @@ public class MobCtrler : MonoBehaviour
     // これcontextに持たせるべきじゃない？
     Vector3 currentDir = Vector3.forward;
 
-    // 再生中のアクションがあるかとは別
-    bool actable = true;
-
-    // 使用中のアクションを保持させる　これならキャンセルしやすそう
-    // actableの代わりにこれがnullならとかで判定させんのもアリでは
-    ActionBase currentAction;
-
-    class ActionControl
-    {
-        // 本当はActionBase自体を持つのではなく、それの元となる情報を保持し、それを元にAction関数内でインスタンスを作成したい
-        public ActionData actionData;
-
-        // 再発動までのクールタイム
-        // UniTaskで管理する方法も考えたが、他の場所から干渉できるようにUpDate内で管理してる
-        // UniTaskでも「while(cooltime <= 0)」みたいにすればイケるっちゃいけるか
-        public float cooltime;
-
-        // 現在のコンボ数の状態
-        public int comboCount;
-
-        // コンボ受付時間かのフラグ
-        public bool onComboTime;
-
-        // 2種の変数を合成した、現在コンボ可能かのプロパティ
-        public bool combable => onComboTime && comboCount < actionData.ActClassInfo.Combo;
-
-        CancellationTokenSource cts = new CancellationTokenSource();
-        CancellationToken token;
-
-        // この時間以内であればコンボで技を連続して使用できる
-        // コンボタイマーは外部からいじられない想定なのでUniTaksで実装
-        public async UniTask ComboTimer()
-        {
-            // ctsをリセット
-            cts.Cancel();
-            cts.Dispose();
-            cts = new CancellationTokenSource();
-            token = cts.Token;
-
-            onComboTime = true;
-
-            await UniTask.Delay((int)(1000 * 0.8f), cancellationToken: token);
-
-            onComboTime = false;
-            comboCount = 0;
-        }
-
-        public void ResetCoolTime()
-        {
-            cooltime = actionData.CoolTime;
-        }
-
-        // コンストラクタ
-        public ActionControl(ActionData d)
-        {
-            actionData = d;
-
-            cooltime = 0;
-
-            comboCount = 0;
-
-            onComboTime = false;
-        }
-    }
-
     // 自分が扱う各技とクールタイムなどの情報
     ActionControl[] actions = new ActionControl[4];
 
-    // 現在のチャージ対象の技
-    ActionData chargeTarget = null;
+    // 再生中のアクションがあるかとは別
+    bool actable = true;
+
+    // 使用中のアクションを保持
+    ActionBase currentAction = null;
+
+    // 現在監視対象のアクション制御のID（0～3）
+    int monitoredTargetActionID; 
+    // 現在何かしらを監視中であるかのフラグ
+    bool isMonitoring => (0 <= monitoredTargetActionID && monitoredTargetActionID <= 3);
 
     // 現在のチャージ量、割合
-    float chargeValue = 0;
-
+    float chargeValue = -1;
     // 現在チャージ中かのフラグ
-    bool isCharging => chargeTarget != null;
+    bool isCharging => chargeValue >= 0;
 
     // ターゲット探索用
     Collider[] searchResults = new Collider[10]; // 最大10体まで取得できるバッファ（使い回すことでGCゼロ）
+
+
+
+
+
 
     // 初期化処理
     public virtual void Initialize(MobContext _context)
@@ -110,13 +57,17 @@ public class MobCtrler : MonoBehaviour
         context._status.onKnockBack.Subscribe(x => KnockBack()).AddTo(this);
         context._status.onDie.Subscribe(x => Die()).AddTo(this);
 
-        actions[0] = new ActionControl(_context.charaData.Action_A);
-        actions[1] = new ActionControl(_context.charaData.Action_B);
-        actions[2] = new ActionControl(_context.charaData.Action_X);
-        actions[3] = new ActionControl(_context.charaData.Action_Y);
+        actions[0] = new ActionControl(_context.charaData.Action_A, 0);
+        actions[1] = new ActionControl(_context.charaData.Action_B, 1);
+        actions[2] = new ActionControl(_context.charaData.Action_X, 2);
+        actions[3] = new ActionControl(_context.charaData.Action_Y, 3);
 
         SearchTargetTask().Forget();
     }
+
+
+
+
 
     protected virtual void Update()
     {
@@ -132,6 +83,9 @@ public class MobCtrler : MonoBehaviour
 
         // 以降の処理は死んでたらスキップ
         if(! context._status.isAlive) return;
+
+        // チャージ
+        if (isCharging) chargeValue += Time.deltaTime;
 
         // 下向きのMove　落下処理
         context._characterController.Move(Vector3.down * 9.8f * Time.deltaTime);
@@ -153,6 +107,11 @@ public class MobCtrler : MonoBehaviour
         context._animator.SetFloat("Move", inputVec.magnitude);
     }
 
+
+
+
+
+
     public void SetInputVector(Vector3 v)
     {
         // y成分を消す
@@ -161,6 +120,11 @@ public class MobCtrler : MonoBehaviour
         // 正規化したものをinputVecに代入
         inputVec = v.normalized;
     }
+
+
+
+
+
 
     /// <summary>
     /// キャラの向いてる方向を更新するための関数
@@ -186,6 +150,11 @@ public class MobCtrler : MonoBehaviour
             );
         }
     }
+
+
+
+
+
 
     // ターゲット探索
     async UniTaskVoid SearchTargetTask()
@@ -226,13 +195,16 @@ public class MobCtrler : MonoBehaviour
         }
     }
 
+
+
+
+
+
     /// <summary>
-    /// 通常の移動とは異なる、一定時間指定の方向に移動する処理
-    /// </summary>
+    /// 通常の移動とは異なる、一定時間指定の方向に移動する処理</summary>
     /// <param name="dir">方向</param>
     /// <param name="range">最終的な移動量</param>
     /// <param name="time">移動にかける時間</param>
-    /// <returns></returns>
     public async UniTask MoveTask(Vector3 dir, float range = 2, float time = 0.1f)
     {
         dir = dir.normalized;
@@ -249,13 +221,16 @@ public class MobCtrler : MonoBehaviour
         }
     }
 
+
+
+
+
+
     // 技実行関数
     // 引数stringなのは実装雑過ぎかも
     // 将来的には技データを引数にしたほうがええかも？
     public void Action(int id, Vector3 dir)
     {
-        ActionControl target_A = actions[id];
-
         // idの値が４以上なら無視（技は0~3までの4つのみの想定なので）
         if (id >= 4) return;
 
@@ -264,6 +239,8 @@ public class MobCtrler : MonoBehaviour
 
         // 既にアクション中の場合もリターン
         if(currentAction != null) return;
+
+        ActionControl target_A = actions[id];
 
         // 指定の技のクールタイムが残ってるかつそれ以上コンボ不可ならリターン
         if (! target_A.combable && target_A.cooltime > 0f)
@@ -278,6 +255,7 @@ public class MobCtrler : MonoBehaviour
             if (target_A.actionData.ActClassInfo.ChargeCancellable)
             {
                 // チャージをキャンセル
+                ChargeCancel();
             }
             else // そうでないなら、リターン
             {
@@ -285,87 +263,248 @@ public class MobCtrler : MonoBehaviour
             }
         }
 
+        ActionBase _a;
 
-        // 対象の技のコンボタイマーを起動
-        // 
-        target_A.ComboTimer().Forget();
+        switch (target_A.actionData.ActClassInfo.UsageType)
+        {
+            case ActionUsageType.Normal:
+
+                // actions[id]をもとにインスタンス新規作成
+                // それを通知で渡して～みたいのをしたい
+                _a = ActionFactory.CreateAction(target_A.actionData, context);
+
+                // クールタイムリセット
+                target_A.ResetCoolTime();
+
+                // 対象の技のコンボタイマーを起動
+                target_A.ComboTimer().Forget();
+
+                // コンボ加算
+                target_A.comboCount++;
+
+                // アクションを実行
+                _a.Execute(currentDir, target_A.comboCount);
+
+                // 実行するアクションの情報を保存
+                currentAction = _a;
+
+                break;
 
 
-        // actions[id]をもとにインスタンス新規作成
-        // それを通知で渡して～みたいのをしたい
-        currentAction = ActionFactory.CreateAction(target_A.actionData);
+            case ActionUsageType.Charge:
 
-        // クールタイムリセット
-        target_A.ResetCoolTime();
+                // チャージ量0からスタート
+                chargeValue = 0;
 
-        // コンボ加算
-        target_A.comboCount++;
+                Debug.Log("ChargeStart");
 
-        // アクションを実行
-        currentAction.Execute(context, currentDir, target_A.comboCount);
+                break;
+
+
+            case ActionUsageType.Press:
+                break;
+        }
+
+
+        // 最後に、監視対象の情報を保持
+        monitoredTargetActionID = id;
     }
+
+
+
+
+
+
+    public void Actioff(int inputID, Vector3 dir)
+    {
+        // idが現在の監視対象と違うならリターン、
+        if (inputID != monitoredTargetActionID) return;
+        // 監視中でないならリターン
+        if (!isMonitoring) return;
+
+        switch (actions[inputID].actionData.ActClassInfo.UsageType)
+        {
+            case ActionUsageType.Normal:
+                // ノーマルの場合は何もせず
+                break;
+
+
+            case ActionUsageType.Charge:
+
+                if(! isCharging) return;
+
+                var chargeTarget = actions[inputID];
+
+                // actions[id]をもとにインスタンス新規作成
+                // それを通知で渡して～みたいのをしたい
+                ActionBase _a = ActionFactory.CreateAction(chargeTarget.actionData, this.context);
+
+                // クールタイムリセット
+                chargeTarget.ResetCoolTime();
+
+                // 対象の技のコンボタイマーを起動
+                // チャージ技がコンボ数2以上なことはないと思うが、一応
+                chargeTarget.ComboTimer().Forget();
+
+                // コンボ加算
+                chargeTarget.comboCount++;
+
+                // アクションを実行
+                // チャージ量を引数に渡す
+                _a.Execute(currentDir, chargeTarget.comboCount, chargeRate:chargeValue);
+
+                // 実行するアクションの情報を保存
+                currentAction = _a;
+
+                // アクションを実行したらチャージを終える
+                ChargeCancel();
+
+                break;
+
+
+            case ActionUsageType.Press:
+
+                // 長押しタイプの技の場合、リリース入力のタイミングで自らActReleaseを呼ぶ
+                ActRelease();
+
+                break;
+        }
+    }
+
+
+
+
+
 
     // アニメーションイベント:アクションの購読で呼ばれる関数
     void ActAction()
     {
         if (currentAction == null) return;
 
-        currentAction.Action(context, currentDir);
+        currentAction.Action(currentDir);
     }
+
+
+
+
+
 
     // アニメーションイベント:リリースの購読で呼ばれる関数
     void ActRelease()
     {
-        if (currentAction != null) currentAction = null;
+        if (currentAction != null)
+        {
+            currentAction = null;
+            monitoredTargetActionID = -1;
+        }
 
         if (!actable) actable = true;
     }
 
+
+
+
+
+
     void KnockBack()
     {
         actable = false;
+
+        currentAction = null;
+
+        ChargeCancel();
+
+        monitoredTargetActionID = -1;
 
         // ノックバックアニメーションの再生
         // 下２個の引数を付けることで再再生が可能となる
         context._animator.Play("KnockBack", 0, 0);
     }
 
-    void StartActionCharge(int id)
-    {
-        ActionControl target_A = actions[id];
-
-        // idの値が４以上なら無視（技は0~3までの4つのみの想定なので）
-        if (id >= 4) return;
-
-        // 行動不能ならリターン
-        if (!actable) return;
-
-        // 既にアクション中の場合もリターン
-        if (currentAction != null) return;
-
-        // 既に他のものをチャージ中ならリターン
-        if (isCharging) return;
-
-        // 指定の技のクールタイムが残ってるならリターン
-        if (target_A.cooltime > 0f) return;
-
-        // 指定の技がチャージできるタイプのものでなければリターン
-        if(target_A.actionData.ActClassInfo.UsageType != ActionUsageType.Charge) return;
 
 
-    }
+
+
 
     void ChargeCancel()
     {
         if(! isCharging) return;
 
-        chargeTarget = null;
-        chargeValue = 0;
+        chargeValue = -1;
     }
+
+
+
+
+
 
     protected virtual void Die()
     {
         // 死亡時の処理
         // 敵モブか自キャラかによって異なりそうなため継承先に記述してもらう
+    }
+
+
+
+
+
+    class ActionControl
+    {
+        public int ownID;
+
+        // 本当はActionBase自体を持つのではなく、それの元となる情報を保持し、それを元にAction関数内でインスタンスを作成したい
+        public ActionData actionData;
+
+        // 再発動までのクールタイム
+        // UniTaskで管理する方法も考えたが、他の場所から干渉できるようにUpDate内で管理してる
+        // UniTaskでも「while(cooltime <= 0)」みたいにすればイケるっちゃいけるか
+        public float cooltime;
+
+        // 現在のコンボ数の状態
+        public int comboCount;
+        // コンボ受付時間かのフラグ
+        public bool onComboTime;
+        // 2種の変数を合成した、現在コンボ可能かのプロパティ
+        public bool combable => onComboTime && comboCount < actionData.ActClassInfo.Combo;
+
+        CancellationTokenSource cts = new CancellationTokenSource();
+        CancellationToken token;
+
+        // この時間以内であればコンボで技を連続して使用できる
+        // コンボタイマーは外部からいじられない想定なのでUniTaksで実装
+        public async UniTask ComboTimer()
+        {
+            // ctsをリセット
+            cts.Cancel();
+            cts.Dispose();
+            cts = new CancellationTokenSource();
+            token = cts.Token;
+
+            onComboTime = true;
+
+            await UniTask.Delay((int)(1000 * 0.8f), cancellationToken: token);
+
+            onComboTime = false;
+            comboCount = 0;
+        }
+
+        public void ResetCoolTime()
+        {
+            cooltime = actionData.CoolTime;
+        }
+
+        // コンストラクタ
+        public ActionControl(ActionData d, int _ownID)
+        {
+            actionData = d;
+
+            cooltime = 0;
+
+            comboCount = 0;
+
+            onComboTime = false;
+
+            ownID = _ownID;
+        }
     }
 }

@@ -10,16 +10,17 @@ public static class ActionFactory
         {0, () => new  Act_Rolling()},
         {1, () => new Act_Attack_Normal()},
         {2, () => new Act_Attack_Around()},
-        {3, () => new Act_Attack_Dash()}
+        {3, () => new Act_Attack_Dash()},
+        {4, () => new Act_Attack_Charge()}
     };
 
-    public static ActionBase CreateAction(ActionData data)
+    public static ActionBase CreateAction(ActionData data, MobContext _actor)
     {
         if(Registry.TryGetValue(data.ActClassInfo.ID, out var act))
         {
             ActionBase action = act();
 
-            action.Initialize(data);
+            action.Initialize(data, _actor);
 
             return action;
         }

@@ -25,12 +25,30 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Action_Y_Release",
+                    "type": "Button",
+                    "id": "a81a646f-c008-4f4d-99d6-7862e1f974b5",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "Press(behavior=1)",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Action_X",
                     "type": "Button",
                     "id": "426f4eac-a5e8-45d6-9dbf-76fed12effa0",
                     "expectedControlType": "",
                     "processors": "",
-                    "interactions": "",
+                    "interactions": "Press",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Action_X_Release",
+                    "type": "Button",
+                    "id": "92075c72-4f14-4a39-b812-7debab843832",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "Press(behavior=1)",
                     "initialStateCheck": false
                 },
                 {
@@ -39,7 +57,16 @@
                     "id": "da7a1825-6c54-4f42-a9db-5cf233baeaab",
                     "expectedControlType": "",
                     "processors": "",
-                    "interactions": "",
+                    "interactions": "Press",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Action_A_Release",
+                    "type": "Button",
+                    "id": "e5306ed2-9db0-4e2c-813a-e7be664e1152",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "Press(behavior=1)",
                     "initialStateCheck": false
                 },
                 {
@@ -48,7 +75,16 @@
                     "id": "8b793771-e7aa-4078-8226-a69402f57ee9",
                     "expectedControlType": "",
                     "processors": "",
-                    "interactions": "",
+                    "interactions": "Press",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Action_B_Release",
+                    "type": "Button",
+                    "id": "19366901-2284-498a-a7a0-1bf9f50647c2",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "Press(behavior=1)",
                     "initialStateCheck": false
                 },
                 {
@@ -216,12 +252,34 @@
                 },
                 {
                     "name": "",
+                    "id": "bf23aeb6-43d2-4ccd-9e88-0af48eefc2e6",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Action_Y_Release",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "59f8f205-1861-4876-90a6-554046cee23f",
                     "path": "<Gamepad>/buttonNorth",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Action_X",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ae6c2f62-d09a-4848-89c5-50f1cb5f8754",
+                    "path": "<Gamepad>/buttonNorth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Action_X_Release",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -249,12 +307,45 @@
                 },
                 {
                     "name": "",
+                    "id": "bbfbf382-2398-4540-bec2-6e772c07e43a",
+                    "path": "<Gamepad>/buttonEast",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Action_A_Release",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a3fca70c-243a-472a-a41a-a02b9dd68732",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Action_A_Release",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "1e5becd5-bb36-4b92-b11b-2e9b8ab4d517",
                     "path": "<Gamepad>/buttonSouth",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Action_B",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "773f0c91-e366-4487-a1e6-15f065fd7198",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Action_B_Release",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

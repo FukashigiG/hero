@@ -45,6 +45,26 @@ public class PlayerCtrler : MonoBehaviour
         playerContext.controlTarget.Action(3, GetInput());
     }
 
+    void OnAction_A_Release()
+    {
+        playerContext.controlTarget.Actioff(0, GetInput());
+    }
+
+    void OnAction_B_Release()
+    {
+        playerContext.controlTarget.Actioff(1, GetInput());
+    }
+
+    void OnAction_X_Release()
+    {
+        playerContext.controlTarget.Actioff(2, GetInput());
+    }
+
+    void OnAction_Y_Release()
+    {
+        playerContext.controlTarget.Actioff(3, GetInput());
+    }
+
     void OnChangeMember()
     {
         playerContext.ChangeCtrlTarget();

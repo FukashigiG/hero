@@ -5,21 +5,9 @@ using UnityEngine.UIElements;
 
 public class Act_Attack_Dash : ActionBase
 {
-    float reach;
+    // 突進攻撃
 
-    string AnimID = "Act_Attack_Dash";
-
-    // 威力
-    [SerializeField] int powerPoint;
-
-    public override void Initialize(ActionData data)
-    {
-        base.Initialize(data);
-
-        reach = data.Reach;
-    }
-
-    public override void Execute(MobContext actor, Vector3 dir, int comboCount = 1)
+    public override void Execute(Vector3 dir, int comboCount = 1, float chargeRate = 0f)
     {
         // ターゲットがいるなら、
         if (actor.targetEnemy != null)
@@ -52,10 +40,10 @@ public class Act_Attack_Dash : ActionBase
         // 距離だけ移動(その距離まんま移動するとめり込むかもなのですこし短くしてる)
         actor._mobCtrler.MoveTask(dir, reach, 0.35f).Forget();
 
-        actor._animator.Play(AnimID);
+        actor._animator.Play(animID);
     }
 
-    public override void Action(MobContext actor, Vector3 dir)
+    public override void Action(Vector3 dir)
     {
         // 攻撃判定を出す処理
         // 範囲内のを取得する方式
@@ -73,5 +61,11 @@ public class Act_Attack_Dash : ActionBase
                 ctxt._status.GetAttack(true);
             }
         }
+    }
+
+    // 元がabstractなので仕方なく書いてある
+    public override void ReleaseInput()
+    {
+        return;
     }
 }

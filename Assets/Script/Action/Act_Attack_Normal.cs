@@ -5,18 +5,10 @@ using UnityEngine.UIElements;
 
 public class Act_Attack_Normal : ActionBase
 {
-    float reach;
+    // 一般的な攻撃
+    // 3コンボ想定
 
-    string AnimID = "Act_Attack_";
-
-    public override void Initialize(ActionData data)
-    {
-        base.Initialize(data);
-
-        reach = data.Reach;
-    }
-
-    public override void Execute(MobContext actor, Vector3 dir, int comboCount = 1)
+    public override void Execute(Vector3 dir, int comboCount = 1, float chargeRate = 0f)
     {
         // PlayerContext.Instance.targetEnemy != nullだとお供もプレイヤーのターゲット狙っちゃうね
 
@@ -51,12 +43,12 @@ public class Act_Attack_Normal : ActionBase
         // 指定の方向へ即座に向く
         actor._mobCtrler.UpdateRotate(dir, true);
 
-        string id = AnimID + comboCount.ToString();
+        string id = animID + comboCount.ToString();
 
         actor._animator.Play(id);
     }
 
-    public override void Action(MobContext actor, Vector3 dir)
+    public override void Action(Vector3 dir)
     {
         // 攻撃判定を出す処理
         // 範囲内のを取得する方式
@@ -84,5 +76,11 @@ public class Act_Attack_Normal : ActionBase
                 ctxt._status.GetAttack(true);
             }
         }
+    }
+
+    // 元がabstractなので仕方なく書いてある
+    public override void ReleaseInput()
+    {
+        return;
     }
 }

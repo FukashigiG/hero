@@ -40,6 +40,6 @@ public class BattleCharaData
         action_A = ActionDataReader.Instanse.GetActionData(101);
         action_B = ActionDataReader.Instanse.GetActionData(104);
         action_X = ActionDataReader.Instanse.GetActionData(102);
-        action_Y = ActionDataReader.Instanse.GetActionData(103);
+        action_Y = ActionDataReader.Instanse.GetActionData(105);
     }
 }

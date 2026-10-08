@@ -9,19 +9,35 @@ public enum ActionUsageType
 
 public abstract class ActionBase
 {
-    int power;
+    protected MobContext actor;
+
+    protected string animID;
+
+    protected float reach;
+
+    protected int power;
 
     // 技の実行関数
     // 技を使用した瞬間に呼ばれる
-    public abstract void Execute(MobContext actor, Vector3 dir, int comboCount = 1);
+    public abstract void Execute(Vector3 dir, int comboCount = 1, float chargeRate = 0f);
+
+    public abstract void ReleaseInput();
 
     // 技の本効果処理
     // 攻撃モーションにおける、攻撃を繰り出す瞬間のタイミングなど
-    public abstract void Action(MobContext actor, Vector3 dir);
+    public abstract void Action(Vector3 dir);
+
+    
 
     // コンストラクタ代わりの初期化処理
-    public virtual void Initialize(ActionData data)
+    public virtual void Initialize(ActionData data, MobContext _actor)
     {
+        actor = _actor;
+
+        animID = data.ActClassInfo.animationID;
+
+        reach = data.Reach;
+
         power = data.Power;
     }
 }

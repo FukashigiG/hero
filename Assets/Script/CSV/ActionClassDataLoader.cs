@@ -34,9 +34,10 @@ public static class ActionClassDataLoader
             ActionClassData classData = new ActionClassData
             (
                 _id: id,
-                _combo: int.Parse(values[2]),
-                _type: D_UsageType[values[3]],
-                _chargeCancellable: D_ChargeCancellable[values[4]]
+                _animID: values[2],
+                _combo: int.Parse(values[3]),
+                _type: D_UsageType[values[4]],
+                _chargeCancellable: D_ChargeCancellable[values[5]]
             );
 
             // 辞書に追加
