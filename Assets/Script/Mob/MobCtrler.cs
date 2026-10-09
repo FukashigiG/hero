@@ -97,7 +97,7 @@ public class MobCtrler : MonoBehaviour
         if (inputVec != Vector3.zero)
         {
             // 移動
-            context._characterController.Move(inputVec * context._status.MoveSpeed * Time.deltaTime);
+            context._characterController.Move(inputVec * context._status.Speed * Time.deltaTime);
 
             // ボディの回転 なめらかモード
             UpdateRotate(inputVec, false);

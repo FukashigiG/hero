@@ -10,15 +10,35 @@ public class MobStatus : MonoBehaviour
 
     MobContext context;
 
-    int hp = 4;
-    int power;
-    int defense;
+    BattleCharaData charaData;
+
+    // ステータスの基礎値
+    // BattleCharaDataの各数値を元に初期化され
+    int maxHP;
+    int def_Pow;
+    int def_Def;
+    int def_Spd => 10; // スピードはキャラクターのステータスに依存せず、原則一律である
+
+    // 補正値
+    float mod_Pow;
+    float mod_Def;
+    float mod_Spd;
+
+    // 実数値
+    public IReadOnlyReactiveProperty<int> HP => hp;
+    ReactiveProperty<int> hp = new ReactiveProperty<int>();
+    public int Power => (int)(def_Pow * (1 + mod_Pow));
+    public int Defense => (int)(def_Def * (1 + mod_Def));
+    public int Speed => (int)(def_Spd * (1 + mod_Spd));
 
 
-    public bool isAlive => hp > 0;
+    public bool isAlive => hp.Value > 0;
 
-    public float MoveSpeed => moveSpeed;
     [SerializeField] float moveSpeed;
+
+    // ダメージ処理
+    public static IObservable<int> onDamage;
+    public static Subject<int> subject_OnDamage = new Subject<int>();
 
     // ノックバック通知
     public IObservable<Unit> onKnockBack => subject_OnKnockBack;
@@ -31,29 +51,43 @@ public class MobStatus : MonoBehaviour
     public void Initialize(MobContext mobContext)
     {
         context = mobContext;
+
+        // 基礎値を初期化
+        maxHP = context.charaData.HP;
+        def_Pow = context.charaData.Power;
+        def_Def = context.charaData.Defense;
+
+        hp.Value = maxHP;
     }
     
-    public void GetAttack(bool isKB)
+    public void GetAttack(int attackPoint, bool isKB)
     {
         if (!isAlive) return;
 
-        Damage(1);
+        // 最終的に受けるダメージ量の計算
+        int damageAmount = DamageFormula.Cal_DefenceSubtraction(attackPoint, Defense);
 
-        if(hp <= 0)
+        Damage(damageAmount);
+
+        // ダメージ処理後、HPが無ければ
+        if(hp.Value <= 0)
         {
-            hp = 0;
-
             // 死んだ通知を出す
             subject_OnDie.OnNext(Unit.Default);
         }
         else
         {
+            // まだHPがあるなら
             if (isKB) subject_OnKnockBack.OnNext(Unit.Default);
         }
     }
 
     public void Damage(int damagePoint)
     {
-        hp -= damagePoint;
+        // 通知
+        subject_OnDamage.OnNext(damagePoint);
+
+        // hpが0～最大HPの範囲内に収まるようにしつつ、hpをダメージ量の分だけ減らす
+        hp.Value = Mathf.Clamp((hp.Value - damagePoint), 0, maxHP);
     }
 }

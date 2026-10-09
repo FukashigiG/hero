@@ -30,9 +30,9 @@ public class BattleCharaData
     {
         // 後々引数を設定してそっから変数を設定したい
         
-        hp = 4;
-        power = 1;
-        defense = 1;
+        hp = 30;
+        power = 8;
+        defense = 6;
 
         // csvデータ内のデータから、任意の数値のidのものを元に、ActionDataを持ってくる
         // action_A = 「何かしらのstaticクラス.static関数(id)」
