@@ -18,7 +18,7 @@ public class MobCtrler : MonoBehaviour
     Vector3 currentDir = Vector3.forward;
 
     // 自分が扱う各技とクールタイムなどの情報
-    ActionControl[] actions = new ActionControl[4];
+    public ActionControl[] actions { get; private set; } = new ActionControl[4];
 
     // 再生中のアクションがあるかとは別
     bool actable = true;
@@ -448,7 +448,7 @@ public class MobCtrler : MonoBehaviour
 
 
 
-    class ActionControl
+    public class ActionControl
     {
         public int ownID;
 
@@ -459,6 +459,8 @@ public class MobCtrler : MonoBehaviour
         // UniTaskで管理する方法も考えたが、他の場所から干渉できるようにUpDate内で管理してる
         // UniTaskでも「while(cooltime <= 0)」みたいにすればイケるっちゃいけるか
         public float cooltime;
+
+        public float CT_Rate => 1f - cooltime / actionData.CoolTime;
 
         // 現在のコンボ数の状態
         public int comboCount;

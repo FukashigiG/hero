@@ -36,9 +36,9 @@ public class MobStatus : MonoBehaviour
 
     [SerializeField] float moveSpeed;
 
-    // ダメージ処理
-    public static IObservable<int> onDamage;
-    public static Subject<int> subject_OnDamage = new Subject<int>();
+    // ダメージ通知
+    public static IObservable<(int point, MobContext context)> onDamage => subject_OnDamage;
+    public static Subject<(int, MobContext)> subject_OnDamage = new Subject<(int, MobContext)>();
 
     // ノックバック通知
     public IObservable<Unit> onKnockBack => subject_OnKnockBack;
@@ -85,7 +85,7 @@ public class MobStatus : MonoBehaviour
     public void Damage(int damagePoint)
     {
         // 通知
-        subject_OnDamage.OnNext(damagePoint);
+        subject_OnDamage.OnNext((damagePoint, context));
 
         // hpが0～最大HPの範囲内に収まるようにしつつ、hpをダメージ量の分だけ減らす
         hp.Value = Mathf.Clamp((hp.Value - damagePoint), 0, maxHP);
