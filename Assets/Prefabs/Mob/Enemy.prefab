@@ -54,6 +54,7 @@ MonoBehaviour:
   me: {fileID: 8096155704427140661}
   re: {fileID: 7978544033828093302}
   isPlayerSide: 0
+  targetEnemy: {fileID: 0}
 --- !u!114 &5512841585185523153
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -79,9 +80,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7866eaf6a5818554db972a6682cd6bd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCharaCtrler
-  action_A: {fileID: 0}
-  action_B: {fileID: 0}
-  action_X: {fileID: 0}
 --- !u!143 &3685239075384971345
 CharacterController:
   m_ObjectHideFlags: 0
@@ -220,7 +218,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: 24fc2c3e62c52bf4e9e63fd980b8e85d, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: 771f03942b57e1c47b1422bec9ca3632, type: 2}
+      objectReference: {fileID: 9100000, guid: 40f469e3859d96042b685eea3baee354, type: 2}
     - target: {fileID: 5866666021909216657, guid: 24fc2c3e62c52bf4e9e63fd980b8e85d, type: 3}
       propertyPath: m_CullingMode
       value: 0

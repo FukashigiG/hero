@@ -65,10 +65,4 @@ public class Act_Attack_Dash : ActionBase
             }
         }
     }
-
-    // 元がabstractなので仕方なく書いてある
-    public override void ReleaseInput()
-    {
-        return;
-    }
 }

@@ -8,6 +8,11 @@ public class PlayerCharaActionViewer : MonoBehaviour
     [SerializeField] Image icon_X;
     [SerializeField] Image icon_Y;
 
+    public void Initialize()
+    {
+
+    }
+
     private void Update()
     {
         if(PlayerContext.Instance.controlTarget == null) return;

@@ -11,7 +11,9 @@ public static class ActionFactory
         {1, () => new Act_Attack_Normal()},
         {2, () => new Act_Attack_Around()},
         {3, () => new Act_Attack_Dash()},
-        {4, () => new Act_Attack_Charge()}
+        {4, () => new Act_Attack_Charge()},
+        {5, () => new Act_Guard()},
+        {6, () => new E_Act_Attack()}
     };
 
     public static ActionBase CreateAction(ActionData data, MobContext _actor)
@@ -25,6 +27,6 @@ public static class ActionFactory
             return action;
         }
 
-        throw new ArgumentException($"未定義のTypeKeyです: {0}");
+        throw new ArgumentException($"未定義のTypeKeyです: {data.ActClassInfo.ID}");
     }
 }

@@ -71,13 +71,32 @@ public class MobCtrler : MonoBehaviour
 
     protected virtual void Update()
     {
+        if(context == null) return;
+
         // 各技のクールタイムを経過させる
         foreach(var a in actions)
         {
-            if(a.cooltime >= 0)
+            if (a.actionData.ActClassInfo.UsageType == ActionUsageType.Press)
             {
-                a.cooltime -= Time.deltaTime;
-                if(a.cooltime < 0) a.cooltime = 0; 
+                if(currentAction != null && monitoredTargetActionID == a.ownID)
+                {
+                    a.cooltime = Mathf.Clamp(a.cooltime + Time.deltaTime, 0, a.actionData.CoolTime);
+
+                    if(a.cooltime == a.actionData.CoolTime) ActRelease();
+                } 
+                else if (a.cooltime >= 0)
+                {
+                    a.cooltime -= Time.deltaTime;
+                    if (a.cooltime < 0) a.cooltime = 0;
+                }
+            }
+            else
+            {
+                if (a.cooltime >= 0)
+                {
+                    a.cooltime -= Time.deltaTime;
+                    if (a.cooltime < 0) a.cooltime = 0;
+                }
             }
         }
 
@@ -159,25 +178,30 @@ public class MobCtrler : MonoBehaviour
     // ターゲット探索
     async UniTaskVoid SearchTargetTask()
     {
-        while (context._status.isAlive)
+        while (true)
         {
+            // 0.1秒に一回、探索を行う
             await UniTask.Delay(100);
 
-            if(! context._status.isAlive) return;
-
+            // 生きてない又は既にターゲットがいるならコンテ
+            if(! context._status.isAlive) continue;
             if (context.targetEnemy != null) continue;
 
+            // 探索範囲の定義
             Vector3 size = new Vector3(4, 0.8f, 4);
-
+            // 探索対象の定義
             LayerMask targetLayer = context.isPlayerSide ? LayerMask.GetMask("EnemyChara"): LayerMask.GetMask("PlayerChara");
 
+            // 探索
             int count = Physics.OverlapBoxNonAlloc
             (
                 transform.position, size, searchResults, Quaternion.LookRotation(currentDir, Vector3.up), targetLayer
             );
 
+            // 誰もヒットしなければ以降の処理は無視
             if (count <= 0) continue;
 
+            // ヒットした者の内、一番自身に近いものをターゲットに設定
             float clothset = float.MaxValue;
             GameObject closestEnemy = null;
 
@@ -242,12 +266,6 @@ public class MobCtrler : MonoBehaviour
 
         ActionControl target_A = actions[id];
 
-        // 指定の技のクールタイムが残ってるかつそれ以上コンボ不可ならリターン
-        if (! target_A.combable && target_A.cooltime > 0f)
-        {
-            return;
-        }
-
         //現在チャージ中の場合、
         if (isCharging)
         {
@@ -268,6 +286,12 @@ public class MobCtrler : MonoBehaviour
         switch (target_A.actionData.ActClassInfo.UsageType)
         {
             case ActionUsageType.Normal:
+
+                // 指定の技のクールタイムが残ってるかつそれ以上コンボ不可ならリターン
+                if (!target_A.combable && target_A.cooltime > 0f)
+                {
+                    return;
+                }
 
                 // actions[id]をもとにインスタンス新規作成
                 // それを通知で渡して～みたいのをしたい
@@ -293,15 +317,45 @@ public class MobCtrler : MonoBehaviour
 
             case ActionUsageType.Charge:
 
+                // 指定の技のクールタイムが残ってる(かつそれ以上コンボ不可)ならリターン
+                if (!target_A.combable && target_A.cooltime > 0f)
+                {
+                    return;
+                }
+
                 // チャージ量0からスタート
                 chargeValue = 0;
-
-                Debug.Log("ChargeStart");
 
                 break;
 
 
             case ActionUsageType.Press:
+
+                // 
+                if (target_A.cooltime > target_A.actionData.CoolTime * 0.7f)
+                {
+                    return;
+                }
+
+                // actions[id]をもとにインスタンス新規作成
+                // それを通知で渡して～みたいのをしたい
+                _a = ActionFactory.CreateAction(target_A.actionData, context);
+
+                // クールタイムリセット
+                target_A.cooltime += target_A.actionData.CoolTime * 0.2f;
+
+                // 対象の技のコンボタイマーを起動
+                target_A.ComboTimer().Forget();
+
+                // コンボ加算
+                target_A.comboCount++;
+
+                // アクションを実行
+                _a.Execute(currentDir, target_A.comboCount);
+
+                // 実行するアクションの情報を保存
+                currentAction = _a;
+
                 break;
         }
 
@@ -389,11 +443,13 @@ public class MobCtrler : MonoBehaviour
 
 
 
-    // アニメーションイベント:リリースの購読で呼ばれる関数
+    // アニメーションイベント:リリースの購読でも呼ばれる関数
     void ActRelease()
     {
         if (currentAction != null)
         {
+            currentAction.OnRelease();
+
             currentAction = null;
             monitoredTargetActionID = -1;
         }
@@ -408,9 +464,10 @@ public class MobCtrler : MonoBehaviour
 
     void KnockBack()
     {
-        actable = false;
+        // 強制的に現在のアクションをリリースさせる
+        ActRelease();
 
-        currentAction = null;
+        actable = false;
 
         ChargeCancel();
 
@@ -452,7 +509,7 @@ public class MobCtrler : MonoBehaviour
     {
         public int ownID;
 
-        // 本当はActionBase自体を持つのではなく、それの元となる情報を保持し、それを元にAction関数内でインスタンスを作成したい
+        // ActionBaseの元となる情報を保持し、それを元にAction関数内でインスタンスを作成したい
         public ActionData actionData;
 
         // 再発動までのクールタイム

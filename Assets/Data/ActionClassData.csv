@@ -4,3 +4,5 @@ Act_Attack_Normal,1,Act_Attack_,3,Normal,false
 Act_Attack_Around,2,Act_Attack_Around,1,Normal,false
 Act_Attack_Dash,3,Act_Attack_Dash,1,Normal,false
 Act_Attack_Charge,4,Act_Attack_Charge,1,Charge,false
+Act_Guard,5,Act_Guard,1,Press,false
+E_Act_Attack,6,Act_Attack,1,Normal,false

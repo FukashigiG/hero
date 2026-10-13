@@ -26,8 +26,17 @@ public class PlayerContext : MonoBehaviour
 
     private void Start()
     {
+        foreach(var chara in partyMembers)
+        {
+            var data = new BattleCharaData(100, 10, 10);
+
+            chara.GetComponent<MobContext>().Initialize(data);
+        }
+
         controlTarget = partyMembers[0];
         controlTarget.BeControled();
+
+        PlayerUIElementManager.Instance.Initialize(this);
     }
 
     public void Initialize()

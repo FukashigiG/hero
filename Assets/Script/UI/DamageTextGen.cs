@@ -3,7 +3,7 @@ using UniRx;
 
 public class DamageTextGen : MonoBehaviour
 {
-    [SerializeField] GameObject txtPrefab;
+    [SerializeField] DamageText txtPrefab;
     [SerializeField] RectTransform _canvas;
 
     public static DamageTextGen Instance;
@@ -35,6 +35,8 @@ public class DamageTextGen : MonoBehaviour
         //    _canvas, screenPos, null, out Vector2 uiPos
         //);
 
-        Instantiate(txtPrefab, screenPos, Quaternion.identity, _canvas);
+        DamageText txt = Instantiate(txtPrefab, _canvas);
+
+        txt.Initialize(damageAmount, screenPos);
     }
 }

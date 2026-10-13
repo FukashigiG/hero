@@ -10,7 +10,7 @@ public class Act_Rolling : ActionBase
         Quaternion targetRotation = Quaternion.LookRotation(dir, Vector3.up);
         actor._body.transform.rotation = targetRotation;
 
-        actor._mobCtrler.MoveTask(dir, 4f, 0.7f).Forget();
+        actor._mobCtrler.MoveTask(dir, 5.5f, 0.7f).Forget();
 
         actor._animator.Play(animID);
 
@@ -20,11 +20,5 @@ public class Act_Rolling : ActionBase
     public override void Action(Vector3 dir)
     {
         // 回避行動ではアニメーションイベントは無い想定
-    }
-
-    // 元がabstractなので仕方なく書いてある
-    public override void ReleaseInput()
-    {
-        return;
     }
 }

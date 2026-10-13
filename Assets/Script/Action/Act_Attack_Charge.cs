@@ -68,10 +68,4 @@ public class Act_Attack_Charge : ActionBase
             }
         }
     }
-
-    // 元がabstractなので仕方なく書いてある
-    public override void ReleaseInput()
-    {
-        return;
-    }
 }

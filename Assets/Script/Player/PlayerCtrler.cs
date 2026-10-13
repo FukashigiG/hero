@@ -12,6 +12,15 @@ public class PlayerCtrler : MonoBehaviour
     // 現在向いてる方向
     Vector3 _dir;
 
+
+    public IReadOnlyReactiveProperty<bool> GadgedMode => gadgetMode;
+    ReactiveProperty<bool> gadgetMode = new ReactiveProperty<bool>(false);
+
+    void Initialize()
+    {
+        // 敵モブの攻撃通知を購読して、予告を表示させる
+    }
+
     private void Update()
     {
         Vector3 inputDir = GetInput();
@@ -27,7 +36,14 @@ public class PlayerCtrler : MonoBehaviour
 
     void OnAction_A()
     {
-        playerContext.controlTarget.Action(0, GetInput());
+        if(gadgetMode.Value == true)
+        {
+
+        }
+        else
+        {
+            playerContext.controlTarget.Action(0, GetInput());
+        }
     }
 
     void OnAction_B()
@@ -68,6 +84,21 @@ public class PlayerCtrler : MonoBehaviour
     void OnChangeMember()
     {
         playerContext.ChangeCtrlTarget();
+    }
+
+    void OnGadgetModeON()
+    {
+        gadgetMode.Value = true;
+    }
+
+    void OnGadgetModeOFF()
+    {
+        gadgetMode.Value = false;
+    }
+
+    void EnemyAtackDetect()
+    {
+
     }
 
     Vector3 GetInput()

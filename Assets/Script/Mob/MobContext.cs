@@ -55,13 +55,6 @@ public class MobContext : MonoBehaviour
         mc = GetComponent<MobCtrler>();
     }
 
-    private void Start()
-    {
-        BattleCharaData x = new BattleCharaData();
-
-        Initialize(x);
-    }
-
     public void Initialize(BattleCharaData _charaData)
     {
         charaData = _charaData;

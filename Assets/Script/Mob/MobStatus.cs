@@ -14,7 +14,7 @@ public class MobStatus : MonoBehaviour
 
     // ステータスの基礎値
     // BattleCharaDataの各数値を元に初期化され
-    int maxHP;
+    public int maxHP {  get; private set; }
     int def_Pow;
     int def_Def;
     int def_Spd => 10; // スピードはキャラクターのステータスに依存せず、原則一律である
@@ -27,9 +27,9 @@ public class MobStatus : MonoBehaviour
     // 実数値
     public IReadOnlyReactiveProperty<int> HP => hp;
     ReactiveProperty<int> hp = new ReactiveProperty<int>();
-    public int Power => (int)(def_Pow * (1 + mod_Pow));
-    public int Defense => (int)(def_Def * (1 + mod_Def));
-    public int Speed => (int)(def_Spd * (1 + mod_Spd));
+    public int Power => (int)(def_Pow * (1 + mod_Pow / 100));
+    public int Defense => (int)(def_Def * (1 + mod_Def / 100));
+    public int Speed => (int)(def_Spd * (1 + mod_Spd / 100));
 
 
     public bool isAlive => hp.Value > 0;
@@ -39,6 +39,10 @@ public class MobStatus : MonoBehaviour
     // ダメージ通知
     public static IObservable<(int point, MobContext context)> onDamage => subject_OnDamage;
     public static Subject<(int, MobContext)> subject_OnDamage = new Subject<(int, MobContext)>();
+
+    // 回復通知
+    public static IObservable<(int point, MobContext context)> onHeal => subject_OnHeal;
+    public static Subject<(int, MobContext)> subject_OnHeal = new Subject<(int, MobContext)>();
 
     // ノックバック通知
     public IObservable<Unit> onKnockBack => subject_OnKnockBack;
@@ -89,5 +93,18 @@ public class MobStatus : MonoBehaviour
 
         // hpが0～最大HPの範囲内に収まるようにしつつ、hpをダメージ量の分だけ減らす
         hp.Value = Mathf.Clamp((hp.Value - damagePoint), 0, maxHP);
+    }
+
+    public void Heal(int healPoint)
+    {
+        subject_OnHeal.OnNext((healPoint, context));
+
+        // hpが0～最大HPの範囲内に収まるようにしつつ、hpを回復量の分だけ増やす
+        hp.Value = Mathf.Clamp((hp.Value - healPoint), 0, maxHP);
+    }
+
+    public void Modifi_Def(int value)
+    {
+        mod_Def += value;
     }
 }

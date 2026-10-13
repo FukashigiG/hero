@@ -16,6 +16,42 @@ public class EnemyCharaCtrler : MobCtrler
         
     }
 
+    protected override void Update()
+    {
+        if (context == null) return;
+
+        if (context.targetEnemy != null)
+        {
+            Vector3 targetPos = context.targetEnemy.transform.position;
+
+            // 目的地を操作対象キャラの位置に設定
+            context._navMeshAgent.SetDestination(context.targetEnemy.transform.position);
+
+            Vector3 dir = Vector3.zero;
+
+            // 一定の距離より離れていたなら
+            if ((context.targetEnemy.transform.position - this.transform.position).magnitude >= 2f)
+            {
+                // 進みたい方向を取得
+                dir = context._navMeshAgent.desiredVelocity;
+                dir.y = 0f;
+                dir = dir.normalized; // y成分を消した上で正規化
+            }
+            else
+            {
+                Action(0, dir);
+            }
+
+            // 移動方向をセット
+            SetInputVector(dir);
+        }
+
+        base.Update();
+
+        // 移動後の位置をNavMeshに同期させる
+        context._navMeshAgent.nextPosition = transform.position;
+    }
+
     protected override void Die()
     {
         // 死亡アニメーション再生
