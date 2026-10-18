@@ -34,7 +34,8 @@ public class MobStatus : MonoBehaviour
 
     public bool isAlive => hp.Value > 0;
 
-    [SerializeField] float moveSpeed;
+    public int avoidanceCount = 0;
+    bool avoid => avoidanceCount > 0;
 
     // ダメージ通知
     public static IObservable<(int point, MobContext context)> onDamage => subject_OnDamage;
@@ -47,6 +48,10 @@ public class MobStatus : MonoBehaviour
     // ノックバック通知
     public IObservable<Unit> onKnockBack => subject_OnKnockBack;
     Subject<Unit> subject_OnKnockBack = new();
+
+    // 回避通知
+    public static IObservable<MobContext> onAvoid => subject_OnAvoid;
+    static Subject<MobContext> subject_OnAvoid = new();
 
     // 死亡通知
     public IObservable<Unit> onDie => subject_OnDie;
@@ -67,6 +72,14 @@ public class MobStatus : MonoBehaviour
     public void GetAttack(int attackPoint, bool isKB)
     {
         if (!isAlive) return;
+
+        // 回避状態なら、通知だけ出してリターン
+        if(avoid)
+        {
+            subject_OnAvoid.OnNext(context);
+
+            return;
+        }
 
         // 最終的に受けるダメージ量の計算
         int damageAmount = DamageFormula.Cal_DefenceSubtraction(attackPoint, Defense);

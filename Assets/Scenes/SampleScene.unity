@@ -133,7 +133,7 @@ GameObject:
   - component: {fileID: 5732412}
   - component: {fileID: 5732411}
   - component: {fileID: 5732410}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Stairs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2491,7 +2491,7 @@ GameObject:
   m_Component:
   - component: {fileID: 299955201}
   - component: {fileID: 299955202}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: GetOffPoint (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2926,6 +2926,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerContext
   cinemachineCamera: {fileID: 2145660828}
+  enemyAttackWarn: {fileID: 506603919967492736, guid: 021fc58846803124bb0539ea450f19b3, type: 3}
   partyMembers:
   - {fileID: 828419864}
 --- !u!1 &528234542
@@ -3106,7 +3107,7 @@ GameObject:
   - component: {fileID: 713380310}
   - component: {fileID: 713380309}
   - component: {fileID: 713380308}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3975,7 +3976,7 @@ GameObject:
   m_Component:
   - component: {fileID: 938888265}
   - component: {fileID: 938888266}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: GetOffPoint (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4683,7 +4684,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1354026171}
   - component: {fileID: 1354026172}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: GetOffPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4848,7 +4849,7 @@ GameObject:
   - component: {fileID: 1394858369}
   - component: {fileID: 1394858368}
   - component: {fileID: 1394858367}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Plane
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4907,7 +4908,7 @@ MeshRenderer:
   m_SmallMeshCulling: 1
   m_ForceMeshLod: -1
   m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 257
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
@@ -5149,7 +5150,7 @@ GameObject:
   - component: {fileID: 1551546865}
   - component: {fileID: 1551546864}
   - component: {fileID: 1551546863}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5634,7 +5635,7 @@ GameObject:
   - component: {fileID: 1923451784}
   - component: {fileID: 1923451783}
   - component: {fileID: 1923451782}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5990,7 +5991,7 @@ GameObject:
   - component: {fileID: 2009660178}
   - component: {fileID: 2009660177}
   - component: {fileID: 2009660176}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}

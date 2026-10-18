@@ -1,8 +1,9 @@
 ﻿using Cysharp.Threading.Tasks;
-using UnityEngine;
-using UniRx;
-using System.Threading;
+using System;
 using System.Linq;
+using System.Threading;
+using UniRx;
+using UnityEngine;
 
 public class MobCtrler : MonoBehaviour
 {
@@ -15,7 +16,7 @@ public class MobCtrler : MonoBehaviour
 
     // 現在キャラの向いてる方向
     // これcontextに持たせるべきじゃない？
-    Vector3 currentDir = Vector3.forward;
+    protected Vector3 currentDir = Vector3.forward;
 
     // 自分が扱う各技とクールタイムなどの情報
     public ActionControl[] actions { get; private set; } = new ActionControl[4];
@@ -24,7 +25,7 @@ public class MobCtrler : MonoBehaviour
     bool actable = true;
 
     // 使用中のアクションを保持
-    ActionBase currentAction = null;
+    protected ActionBase currentAction = null;
 
     // 現在監視対象のアクション制御のID（0～3）
     int monitoredTargetActionID; 
@@ -40,7 +41,8 @@ public class MobCtrler : MonoBehaviour
     Collider[] searchResults = new Collider[10]; // 最大10体まで取得できるバッファ（使い回すことでGCゼロ）
 
 
-
+    public IObservable<Unit> onActionRelease => subject_OnActionRelease;
+    Subject<Unit> subject_OnActionRelease = new();
 
 
 
@@ -152,6 +154,9 @@ public class MobCtrler : MonoBehaviour
     /// <param name="immediately">一瞬でその方向を向くか、なめらかに回転するか</param>
     public void UpdateRotate(Vector3 dir, bool immediately)
     {
+        // 死んでたらリターン
+        if (!context._status.isAlive) return;
+
         currentDir = dir;
 
         Quaternion rotate = Quaternion.LookRotation(dir, Vector3.up);
@@ -231,6 +236,9 @@ public class MobCtrler : MonoBehaviour
     /// <param name="time">移動にかける時間</param>
     public async UniTask MoveTask(Vector3 dir, float range = 2, float time = 0.1f)
     {
+        // 死んでたらリターン
+        if (!context._status.isAlive) return;
+
         dir = dir.normalized;
 
         float sec = 0;
@@ -261,8 +269,11 @@ public class MobCtrler : MonoBehaviour
         // 行動不能ならリターン
         if(! actable) return;
 
+        // 死んでたらリターン
+        if (!context._status.isAlive) return;
+
         // 既にアクション中の場合もリターン
-        if(currentAction != null) return;
+        if (currentAction != null) return;
 
         ActionControl target_A = actions[id];
 
@@ -362,11 +373,16 @@ public class MobCtrler : MonoBehaviour
 
         // 最後に、監視対象の情報を保持
         monitoredTargetActionID = id;
+
+        AfterAttackProcess();
     }
 
+    // Action実行後に継承先が何かしら処理を追加したい時用の関数
+    // ↑の関数を直でオバラするとbase部分しかreturnされないため
+    protected virtual void AfterAttackProcess()
+    {
 
-
-
+    }
 
 
     public void Actioff(int inputID, Vector3 dir)
@@ -452,6 +468,8 @@ public class MobCtrler : MonoBehaviour
 
             currentAction = null;
             monitoredTargetActionID = -1;
+
+            subject_OnActionRelease.OnNext(Unit.Default);
         }
 
         if (!actable) actable = true;
@@ -499,6 +517,8 @@ public class MobCtrler : MonoBehaviour
     {
         // 死亡時の処理
         // 敵モブか自キャラかによって異なりそうなため継承先に記述してもらう
+
+        ActRelease();
     }
 
 

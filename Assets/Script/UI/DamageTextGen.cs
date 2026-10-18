@@ -24,9 +24,10 @@ public class DamageTextGen : MonoBehaviour
     private void Start()
     {
         MobStatus.onDamage.Subscribe(x => GenerateDmgTxt(x.point, x.context)).AddTo(this);
+        MobStatus.onAvoid.Subscribe(x => GenerateMissTxt(x)).AddTo(this);
     }
 
-    public void GenerateDmgTxt(int damageAmount, MobContext damagedMob)
+    void GenerateDmgTxt(int damageAmount, MobContext damagedMob)
     {
         Vector3 worldPos = damagedMob.transform.position + Vector3.up * 0.9f;
         Vector3 screenPos = Camera.main.WorldToScreenPoint(worldPos);
@@ -38,5 +39,19 @@ public class DamageTextGen : MonoBehaviour
         DamageText txt = Instantiate(txtPrefab, _canvas);
 
         txt.Initialize(damageAmount, screenPos);
+    }
+
+    void GenerateMissTxt(MobContext damagedMob)
+    {
+        Vector3 worldPos = damagedMob.transform.position + Vector3.up * 0.9f;
+        Vector3 screenPos = Camera.main.WorldToScreenPoint(worldPos);
+        //RectTransformUtility.ScreenPointToLocalPointInRectangle
+        //(
+        //    _canvas, screenPos, null, out Vector2 uiPos
+        //);
+
+        DamageText txt = Instantiate(txtPrefab, _canvas);
+
+        txt.Initialize(0, screenPos, isMiss:true);
     }
 }

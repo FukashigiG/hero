@@ -20,7 +20,5 @@ public class PlayerCharaHPGauge : MonoBehaviour
         float rate = (float) currentValue / (float) monitorTarget.maxHP;
 
         gauge.fillAmount = rate;
-
-        Debug.Log(rate);
     }
 }

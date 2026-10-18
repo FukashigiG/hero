@@ -4,11 +4,20 @@ using UnityEngine;
 
 public class EnemyCharaCtrler : MobCtrler
 {
+    float reach;
+
+    // アクションを行う通知
+    // ActionBaseの部分は
+    public static IObservable<(MobContext actor, ActionBase action, Vector3 dir)> OnAction => subject_OnAction;
+    static Subject<(MobContext actor, ActionBase action, Vector3 dir)> subject_OnAction = new();
+
     public override void Initialize(MobContext _context)
     {
         base.Initialize(_context);
 
         _context._rendererEventer.onVisible.Subscribe(x => GetRendererNotification()).AddTo(this);
+
+        reach = actions[0].actionData.Reach;
     }
 
     void GetRendererNotification()
@@ -30,7 +39,7 @@ public class EnemyCharaCtrler : MobCtrler
             Vector3 dir = Vector3.zero;
 
             // 一定の距離より離れていたなら
-            if ((context.targetEnemy.transform.position - this.transform.position).magnitude >= 2f)
+            if ((context.targetEnemy.transform.position - this.transform.position).magnitude >= reach)
             {
                 // 進みたい方向を取得
                 dir = context._navMeshAgent.desiredVelocity;
@@ -52,8 +61,15 @@ public class EnemyCharaCtrler : MobCtrler
         context._navMeshAgent.nextPosition = transform.position;
     }
 
+    protected override void AfterAttackProcess()
+    {
+        subject_OnAction.OnNext((context, currentAction, currentDir));
+    }   
+
     protected override void Die()
     {
+        base.Die();
+
         // 死亡アニメーション再生
         context._animator.Play("Die");
 
@@ -61,3 +77,4 @@ public class EnemyCharaCtrler : MobCtrler
         Destroy(this.gameObject, 1f);
     }
 }
+

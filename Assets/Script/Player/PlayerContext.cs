@@ -1,10 +1,14 @@
-﻿using System;
+﻿using Cysharp.Threading.Tasks;
+using System;
 using Unity.Cinemachine;
 using UnityEngine;
+using UniRx;
 
 public class PlayerContext : MonoBehaviour
 {
     [SerializeField] CinemachineCamera cinemachineCamera;
+
+    [SerializeField] EnemyAttackWarning enemyAttackWarn;
 
     public PlayerCharaCtrler[] partyMembers;
 
@@ -37,11 +41,15 @@ public class PlayerContext : MonoBehaviour
         controlTarget.BeControled();
 
         PlayerUIElementManager.Instance.Initialize(this);
+
+        Initialize();
     }
 
     public void Initialize()
     {
         // ここでパーティーメンバーを受け取る？
+
+        EnemyCharaCtrler.OnAction.Subscribe(x => EnemyAttackWarning(x.actor, x.action, x.dir)).AddTo(this);
     }
 
     public void ChangeCtrlTarget()
@@ -66,5 +74,12 @@ public class PlayerContext : MonoBehaviour
         cinemachineCamera.Follow = controlTarget.transform;
 
         Debug.Log("ChangeCtrl:" + controlTarget.gameObject.name);
+    }
+
+    void EnemyAttackWarning(MobContext enemycxt, ActionBase action, Vector3 dir)
+    {
+        EnemyAttackWarning W = Instantiate(enemyAttackWarn, enemycxt.transform.position, Quaternion.identity);
+
+        W.Initialize(enemycxt, 1, dir);
     }
 }

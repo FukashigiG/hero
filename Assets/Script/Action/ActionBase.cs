@@ -1,5 +1,6 @@
 ﻿using Cysharp.Threading.Tasks;
 using System.Threading;
+using UniRx;
 using UnityEngine;
 
 public enum ActionUsageType
@@ -16,6 +17,8 @@ public abstract class ActionBase
     protected float reach;
 
     protected int power;
+
+
 
     // 技の実行関数
     // 技を使用した瞬間に呼ばれる
