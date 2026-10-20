@@ -6,11 +6,6 @@ public class EnemyCharaCtrler : MobCtrler
 {
     float reach;
 
-    // アクションを行う通知
-    // ActionBaseの部分は
-    public static IObservable<(MobContext actor, ActionBase action, Vector3 dir)> OnAction => subject_OnAction;
-    static Subject<(MobContext actor, ActionBase action, Vector3 dir)> subject_OnAction = new();
-
     public override void Initialize(MobContext _context)
     {
         base.Initialize(_context);
@@ -61,9 +56,14 @@ public class EnemyCharaCtrler : MobCtrler
         context._navMeshAgent.nextPosition = transform.position;
     }
 
-    protected override void AfterAttackProcess()
+    protected override void AfterAttackProcess(ActionData _actionData)
     {
-        subject_OnAction.OnNext((context, currentAction, currentDir));
+        DamageWarningMessage _message = new DamageWarningMessage
+        (
+            this, transform.position, currentDir, DamageShape.box, _actionData.Reach
+        );
+
+        MessageBroker.Default.Publish(_message);
     }   
 
     protected override void Die()

@@ -5,7 +5,7 @@ using System.Threading;
 using UniRx;
 using UnityEngine;
 
-public class MobCtrler : MonoBehaviour
+public class MobCtrler : MonoBehaviour, IAttackReleasable
 {
     public MobContext context {  get; protected set; }
 
@@ -41,8 +41,8 @@ public class MobCtrler : MonoBehaviour
     Collider[] searchResults = new Collider[10]; // 最大10体まで取得できるバッファ（使い回すことでGCゼロ）
 
 
-    public IObservable<Unit> onActionRelease => subject_OnActionRelease;
-    Subject<Unit> subject_OnActionRelease = new();
+    public IObservable<Unit> onAttackRelease => subject_OnAttackRelease;
+    Subject<Unit> subject_OnAttackRelease = new();
 
 
 
@@ -374,12 +374,12 @@ public class MobCtrler : MonoBehaviour
         // 最後に、監視対象の情報を保持
         monitoredTargetActionID = id;
 
-        AfterAttackProcess();
+        AfterAttackProcess(target_A.actionData);
     }
 
     // Action実行後に継承先が何かしら処理を追加したい時用の関数
     // ↑の関数を直でオバラするとbase部分しかreturnされないため
-    protected virtual void AfterAttackProcess()
+    protected virtual void AfterAttackProcess(ActionData _actionData)
     {
 
     }
@@ -452,6 +452,8 @@ public class MobCtrler : MonoBehaviour
         if (currentAction == null) return;
 
         currentAction.Action(currentDir);
+
+        subject_OnAttackRelease.OnNext(Unit.Default);
     }
 
 
@@ -469,7 +471,7 @@ public class MobCtrler : MonoBehaviour
             currentAction = null;
             monitoredTargetActionID = -1;
 
-            subject_OnActionRelease.OnNext(Unit.Default);
+            subject_OnAttackRelease.OnNext(Unit.Default);
         }
 
         if (!actable) actable = true;

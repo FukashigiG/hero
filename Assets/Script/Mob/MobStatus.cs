@@ -17,7 +17,7 @@ public class MobStatus : MonoBehaviour
     public int maxHP {  get; private set; }
     int def_Pow;
     int def_Def;
-    int def_Spd => 10; // スピードはキャラクターのステータスに依存せず、原則一律である
+    int def_Spd;// => 10; // スピードはキャラクターのステータスに依存せず、原則一律である
 
     // 補正値
     float mod_Pow;
@@ -65,6 +65,7 @@ public class MobStatus : MonoBehaviour
         maxHP = context.charaData.HP;
         def_Pow = context.charaData.Power;
         def_Def = context.charaData.Defense;
+        def_Spd = context.charaData.Speed;
 
         hp.Value = maxHP;
     }

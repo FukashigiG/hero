@@ -8,7 +8,7 @@ public class PlayerContext : MonoBehaviour
 {
     [SerializeField] CinemachineCamera cinemachineCamera;
 
-    [SerializeField] EnemyAttackWarning enemyAttackWarn;
+    [SerializeField] DamageWarning enemyAttackWarn;
 
     public PlayerCharaCtrler[] partyMembers;
 
@@ -48,8 +48,11 @@ public class PlayerContext : MonoBehaviour
     public void Initialize()
     {
         // ここでパーティーメンバーを受け取る？
+        
+        // 現在は敵の行動に対して購読しているが、これを、自身に危害を与えるあらゆるものに対して警告を出せるようにしたい
+        //EnemyCharaCtrler.OnAction.Subscribe(x => EnemyAttackWarning(x.actor, x.action, x.dir)).AddTo(this);
 
-        EnemyCharaCtrler.OnAction.Subscribe(x => EnemyAttackWarning(x.actor, x.action, x.dir)).AddTo(this);
+        MessageBroker.Default.Receive<DamageWarningMessage>().Subscribe(message => DamageWarning(message)).AddTo(this);
     }
 
     public void ChangeCtrlTarget()
@@ -76,10 +79,10 @@ public class PlayerContext : MonoBehaviour
         Debug.Log("ChangeCtrl:" + controlTarget.gameObject.name);
     }
 
-    void EnemyAttackWarning(MobContext enemycxt, ActionBase action, Vector3 dir)
+    void DamageWarning(DamageWarningMessage message)
     {
-        EnemyAttackWarning W = Instantiate(enemyAttackWarn, enemycxt.transform.position, Quaternion.identity);
+        DamageWarning W = Instantiate(enemyAttackWarn);
 
-        W.Initialize(enemycxt, 1, dir);
+        W.Initialize(message);
     }
 }

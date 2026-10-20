@@ -25,7 +25,7 @@ public class GameManager : MonoBehaviour
 
             MobContext ctx = Instantiate(enemyPrefab, randomPos, Quaternion.identity);
 
-            BattleCharaData d = new BattleCharaData(46, 8, 8, 107);
+            BattleCharaData d = new BattleCharaData(46, 8, 8, 107, 8);
 
             ctx.Initialize(d);
         }

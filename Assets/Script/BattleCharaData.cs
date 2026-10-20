@@ -11,6 +11,7 @@ public class BattleCharaData
     int hp;
     int power;
     int defense;
+    int speed;
 
     ActionData action_A;
     ActionData action_B;
@@ -20,19 +21,21 @@ public class BattleCharaData
     public int HP => hp;
     public int Power => power;
     public int Defense => defense;
+    public int Speed => speed;
 
     public ActionData Action_A => action_A;
     public ActionData Action_B => action_B;
     public ActionData Action_X => action_X;
     public ActionData Action_Y => action_Y;
 
-    public BattleCharaData(int _hp, int _power, int _defence, int firstID = 101)
+    public BattleCharaData(int _hp, int _power, int _defence, int firstID = 101, int _speed = 10)
     {
         // 後々引数を設定してそっから変数を設定したい
         
         hp = _hp;
         power = _power;
         defense = _defence;
+        speed = _speed;
 
         // csvデータ内のデータから、任意の数値のidのものを元に、ActionDataを持ってくる
         // action_A = 「何かしらのstaticクラス.static関数(id)」
