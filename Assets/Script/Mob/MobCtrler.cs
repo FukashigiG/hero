@@ -12,7 +12,7 @@ public class MobCtrler : MonoBehaviour
     Transform body;
 
     // 移動方向の入力ベクトル
-    Vector3 inputVec;
+    protected Vector3 inputVec;
 
     // 現在キャラの向いてる方向
     // これcontextに持たせるべきじゃない？
@@ -22,7 +22,7 @@ public class MobCtrler : MonoBehaviour
     public ActionControl[] actions { get; private set; } = new ActionControl[4];
 
     // 再生中のアクションがあるかとは別
-    bool actable = true;
+    protected bool actable = true;
 
     // 使用中のアクションを保持
     protected ActionBase currentAction = null;
@@ -71,21 +71,48 @@ public class MobCtrler : MonoBehaviour
 
 
 
-    protected virtual void Update()
+    void Update()
     {
         if(context == null) return;
 
+        // 死んでたらスキップ
+        if(! context._status.isAlive) return;
+
+        UpdateProcessing();
+
+    //    // 下向きのMove　落下処理
+    //    context._characterController.Move(Vector3.down * 9.8f * Time.deltaTime);
+
+    //    // アクション中は入力を0として扱う（移動しない）
+    //    if (!actable || currentAction != null) inputVec = Vector3.zero;
+
+    //    // 入力があるなら
+    //    if (inputVec != Vector3.zero)
+    //    {
+    //        // 移動
+    //        context._characterController.Move(inputVec * context._status.Speed * Time.deltaTime);
+
+    //        // ボディの回転 なめらかモード
+    //        UpdateRotate(inputVec, false);
+    //    }
+
+    //    // アニメーターに移動量を渡す
+    //    context._animator.SetFloat("Move", inputVec.magnitude);
+    }
+
+    protected virtual void UpdateProcessing()
+    {
         // 各技のクールタイムを経過させる
-        foreach(var a in actions)
+        foreach (var a in actions)
         {
             if (a.actionData.ActClassInfo.UsageType == ActionUsageType.Press)
             {
-                if(currentAction != null && monitoredTargetActionID == a.ownID)
+                if (currentAction != null && monitoredTargetActionID == a.ownID)
                 {
                     a.cooltime = Mathf.Clamp(a.cooltime + Time.deltaTime, 0, a.actionData.CoolTime);
 
-                    if(a.cooltime == a.actionData.CoolTime) ActRelease();
-                } 
+                    if (a.cooltime == a.actionData.CoolTime) ActRelease();
+                }
                 else if (a.cooltime >= 0)
                 {
                     a.cooltime -= Time.deltaTime;
@@ -102,30 +129,8 @@ public class MobCtrler : MonoBehaviour
             }
         }
 
-        // 以降の処理は死んでたらスキップ
-        if(! context._status.isAlive) return;
-
         // チャージ
         if (isCharging) chargeValue += Time.deltaTime;
-
-        // 下向きのMove　落下処理
-        context._characterController.Move(Vector3.down * 9.8f * Time.deltaTime);
-
-        // アクション中は入力を0として扱う（移動しない）
-        if (!actable || currentAction != null) inputVec = Vector3.zero;
-
-        // 入力があるなら
-        if (inputVec != Vector3.zero)
-        {
-            // 移動
-            context._characterController.Move(inputVec * context._status.Speed * Time.deltaTime);
-
-            // ボディの回転 なめらかモード
-            UpdateRotate(inputVec, false);
-        }
-
-        // アニメーターに移動量を渡す
-        context._animator.SetFloat("Move", inputVec.magnitude);
     }
 
 

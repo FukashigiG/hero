@@ -68,7 +68,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 277f53d916bd3d94aa05f783ffa540a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MobStatus
-  moveSpeed: 8
+  avoidanceCount: 0
 --- !u!114 &7012029483264086158
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117,7 +117,7 @@ NavMeshAgent:
   m_AgentTypeID: 0
   m_Radius: 0.5
   m_Speed: 3.5
-  m_Acceleration: 8
+  m_Acceleration: 0
   avoidancePriority: 50
   m_AngularSpeed: 120
   m_StoppingDistance: 0

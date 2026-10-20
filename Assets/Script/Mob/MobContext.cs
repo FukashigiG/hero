@@ -59,8 +59,8 @@ public class MobContext : MonoBehaviour
     {
         charaData = _charaData;
 
-        nma.updateRotation = false;
-        nma.updatePosition = false;
+        //nma.updateRotation = false;
+        //nma.updatePosition = false;
 
         st.Initialize(this);
         mc.Initialize(this);

@@ -13,8 +13,11 @@ public class PlayerCharaCtrler : MobCtrler
         player = PlayerContext.Instance;
     }
 
-    protected override void Update()
+    protected override void UpdateProcessing()
     {
+        // 本体の移動処理
+        base.UpdateProcessing();
+
         // プレイヤーによる操作状態でなければ、自立操作
         if (! controledByPlayer)
         {
@@ -35,19 +38,37 @@ public class PlayerCharaCtrler : MobCtrler
             // 移動方向をセット
             SetInputVector(dir);
         }
+        else
+        {
+            // 下向きのMove　落下処理
+            context._characterController.Move(Vector3.down * 9.8f * Time.deltaTime);
 
-        // 本体の移動処理
-        base.Update();
+            // アクション中は入力を0として扱う（移動しない）
+            if (!actable || currentAction != null) inputVec = Vector3.zero;
+
+            // 入力があるなら
+            if (inputVec != Vector3.zero)
+            {
+                // 移動
+                context._characterController.Move(inputVec * context._status.Speed * Time.deltaTime);
+
+                // ボディの回転 なめらかモード
+                UpdateRotate(inputVec, false);
+            }
+
+            // アニメーターに移動量を渡す
+            context._animator.SetFloat("Move", inputVec.magnitude);
+        }
 
         // 移動後の位置をNavMeshに同期させる
-        context._navMeshAgent.nextPosition = transform.position;
+        //context._navMeshAgent.nextPosition = transform.position;
     }
 
     public void BeControled()
     {
         controledByPlayer = true;
 
-        context._navMeshAgent.enabled = false;
+        //context._navMeshAgent.enabled = false;
     }
 
     public void ReleasedByControl()

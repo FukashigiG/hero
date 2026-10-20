@@ -1,6 +1,7 @@
 ﻿using System;
 using UniRx;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class EnemyCharaCtrler : MobCtrler
 {
@@ -18,6 +19,8 @@ public class EnemyCharaCtrler : MobCtrler
         _context._rendererEventer.onVisible.Subscribe(x => GetRendererNotification()).AddTo(this);
 
         reach = actions[0].actionData.Reach;
+
+        context._navMeshAgent.stoppingDistance = reach;
     }
 
     void GetRendererNotification()
@@ -25,40 +28,46 @@ public class EnemyCharaCtrler : MobCtrler
         
     }
 
-    protected override void Update()
+    protected override void UpdateProcessing()
     {
-        if (context == null) return;
+        base.UpdateProcessing();
+
+        // アクション中は入力を0として扱う（移動しない）
+        if (!actable || currentAction != null) return;
 
         if (context.targetEnemy != null)
         {
             Vector3 targetPos = context.targetEnemy.transform.position;
 
-            // 目的地を操作対象キャラの位置に設定
-            context._navMeshAgent.SetDestination(context.targetEnemy.transform.position);
-
-            Vector3 dir = Vector3.zero;
+            
 
             // 一定の距離より離れていたなら
             if ((context.targetEnemy.transform.position - this.transform.position).magnitude >= reach)
             {
-                // 進みたい方向を取得
-                dir = context._navMeshAgent.desiredVelocity;
-                dir.y = 0f;
-                dir = dir.normalized; // y成分を消した上で正規化
+                context._navMeshAgent.isStopped = false;
+
+                // 目的地を操作対象キャラの位置に設定
+                context._navMeshAgent.SetDestination(context.targetEnemy.transform.position);
             }
             else
             {
+                context._navMeshAgent.ResetPath();
+                context._navMeshAgent.velocity = Vector3.zero;
+                context._navMeshAgent.isStopped = true;
+
+                Debug.Log(context._navMeshAgent.velocity.magnitude);
+
+                Vector2 dir = context._navMeshAgent.desiredVelocity;
+
                 Action(0, dir);
             }
 
-            // 移動方向をセット
-            SetInputVector(dir);
+            context._animator.SetFloat("Move", context._navMeshAgent.velocity.magnitude);
+            
         }
 
-        base.Update();
-
         // 移動後の位置をNavMeshに同期させる
-        context._navMeshAgent.nextPosition = transform.position;
+        //context._navMeshAgent.nextPosition = transform.position;
     }
 
     protected override void AfterAttackProcess()
