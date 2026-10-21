@@ -16,7 +16,7 @@ public class DamageWarning : MonoBehaviour
 
         switch (message.shape)
         {
-            case DamageShape.box:
+            case ActionShapeType.Box:
 
                 // 四角形マテリアルを適用
 
@@ -28,7 +28,7 @@ public class DamageWarning : MonoBehaviour
 
                 break;
 
-            case DamageShape.circle:
+            case ActionShapeType.Circle:
 
                 // 円形マテリアルを適用
 

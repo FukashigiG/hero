@@ -16,6 +16,13 @@ public static class ActionClassDataLoader
         {"false", false}
     };
 
+    private static readonly Dictionary<string, ActionShapeType> D_ShapeType = new()
+    {
+        {"None", ActionShapeType.None},
+        {"Box", ActionShapeType.Box},
+        {"Circle", ActionShapeType.Circle}
+    };
+
     public static Dictionary<int, ActionClassData> Load(string csvTxt)
     {
         var result = new Dictionary<int, ActionClassData>();
@@ -37,7 +44,9 @@ public static class ActionClassDataLoader
                 _animID: values[2],
                 _combo: int.Parse(values[3]),
                 _type: D_UsageType[values[4]],
-                _chargeCancellable: D_ChargeCancellable[values[5]]
+                _chargeCancellable: D_ChargeCancellable[values[5]],
+                _shape: D_ShapeType[values[6]]
+
             );
 
             // 辞書に追加

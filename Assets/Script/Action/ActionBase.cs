@@ -8,6 +8,12 @@ public enum ActionUsageType
     Normal, Charge, Press
 }
 
+
+public enum ActionShapeType
+{
+    None, Box, Circle
+}
+
 public abstract class ActionBase
 {
     protected MobContext actor;

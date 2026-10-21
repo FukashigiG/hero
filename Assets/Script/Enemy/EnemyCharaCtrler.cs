@@ -60,7 +60,7 @@ public class EnemyCharaCtrler : MobCtrler
     {
         DamageWarningMessage _message = new DamageWarningMessage
         (
-            this, transform.position, currentDir, DamageShape.box, _actionData.Reach
+            this, transform.position, currentDir, _actionData.ActClassInfo.ShapeType, _actionData.Reach
         );
 
         MessageBroker.Default.Publish(_message);

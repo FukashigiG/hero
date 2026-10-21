@@ -1,11 +1,6 @@
 ﻿
 using UnityEngine;
 
-public enum DamageShape
-{
-    box, circle
-}
-
 public struct DamageWarningMessage
 {
     public IAttackReleasable releasable;
@@ -14,11 +9,11 @@ public struct DamageWarningMessage
 
     public Vector3 dir;
 
-    public DamageShape shape;
+    public ActionShapeType shape;
 
     public float reach;
 
-    public DamageWarningMessage(IAttackReleasable _releasable, Vector3 _pos, Vector3 _dir, DamageShape _shape, float _reach)
+    public DamageWarningMessage(IAttackReleasable _releasable, Vector3 _pos, Vector3 _dir, ActionShapeType _shape, float _reach)
     {
         releasable = _releasable;
 
