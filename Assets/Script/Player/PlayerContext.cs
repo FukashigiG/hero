@@ -10,6 +10,9 @@ public class PlayerContext : MonoBehaviour
 
     [SerializeField] DamageWarning enemyAttackWarn;
 
+    public PlayerCtrler playerCtrler {  get; private set; }
+    public PlayerGadget playerGadget {  get; private set; }
+
     public PlayerCharaCtrler[] partyMembers;
 
     public PlayerCharaCtrler controlTarget {  get; private set; }
@@ -36,6 +39,9 @@ public class PlayerContext : MonoBehaviour
 
             chara.GetComponent<MobContext>().Initialize(data);
         }
+
+        playerCtrler = GetComponent<PlayerCtrler>();
+        playerGadget = GetComponent<PlayerGadget>();
 
         controlTarget = partyMembers[0];
         controlTarget.BeControled();

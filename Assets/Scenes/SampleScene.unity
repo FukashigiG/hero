@@ -2846,6 +2846,7 @@ GameObject:
   - component: {fileID: 475815777}
   - component: {fileID: 475815776}
   - component: {fileID: 475815778}
+  - component: {fileID: 475815779}
   - component: {fileID: 475815775}
   m_Layer: 0
   m_Name: Player
@@ -2929,6 +2930,18 @@ MonoBehaviour:
   enemyAttackWarn: {fileID: 506603919967492736, guid: 021fc58846803124bb0539ea450f19b3, type: 3}
   partyMembers:
   - {fileID: 828419864}
+--- !u!114 &475815779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 475815774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abac347967f74c14c8ea3ed31660fa88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerGudged
 --- !u!1 &528234542
 GameObject:
   m_ObjectHideFlags: 0

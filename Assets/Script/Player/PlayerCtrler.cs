@@ -38,7 +38,7 @@ public class PlayerCtrler : MonoBehaviour
     {
         if(gadgetMode.Value == true)
         {
-
+            playerContext.playerGadget.UseGadget();
         }
         else
         {
