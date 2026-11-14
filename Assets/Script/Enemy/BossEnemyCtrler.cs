@@ -1,16 +1,89 @@
+ï»¿using Cysharp.Threading.Tasks;
+using System;
+using System.Threading;
 using UnityEngine;
 
+/// <summary>
+/// ãƒœã‚¹ã®è¡Œå‹•åˆ¶å¾¡ã€‚
+/// æŠ€ã®é¸å‡º â†’ å®Ÿè¡Œ â†’ æŠ€ã®çµ‚äº†ï¼ˆã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³çµ‚äº†ãƒ»ãƒãƒƒã‚¯ãƒãƒƒã‚¯ç­‰ï¼‰ã‚’å¾…ã¤ â†’ å°‘ã—å¾…ã¤ã€ã‚’ç¹°ã‚Šè¿”ã™
+/// </summary>
 public class BossEnemyCtrler : MobCtrler
 {
+    [Tooltip("æŠ€ãŒçµ‚ã‚ã£ã¦ã‹ã‚‰æ¬¡ã®æŠ€ã‚’é¸ã¶ã¾ã§ã®å¾…ã¡æ™‚é–“ï¼ˆç§’ï¼‰")]
+    [SerializeField] private float _actionInterval = 1f;
+
+    [Tooltip("æŠ€ã‚’1å›ä½¿ã†ã”ã¨ã«åŠ ç®—ã™ã‚‹ãƒšãƒŠãƒ«ãƒ†ã‚£ã€‚å°„ç¨‹(m)ã«è¶³ã—ã¦æ¯”ã¹ã‚‹ãŸã‚ã€å¤§ãã„ã»ã©åŒã˜æŠ€ã‚’é€£ç™ºã—ã«ãããªã‚‹")]
+    [SerializeField] private float _penaltyPerUse = 3f;
+
+    [Tooltip("1ç§’ã‚ãŸã‚Šã«å›å¾©ã™ã‚‹ãƒšãƒŠãƒ«ãƒ†ã‚£(m)")]
+    [SerializeField] private float _penaltyRecoveryPerSecond = 1f;
+
+    private BossActionSelector _selector;
+
     public override void Initialize(MobContext _context)
     {
         base.Initialize(_context);
+
+        _selector = new BossActionSelector(actions, _penaltyPerUse, _penaltyRecoveryPerSecond);
+
+        ActionLoopAsync(destroyCancellationToken).Forget();
     }
 
-    // ©g‚ª‚Á‚Ä‚¢‚é‚¢‚­‚ç‚©‚Ì‹Z‚Ì‚¤‚¿“KØ‚È‚à‚Ì‚ğ‘Io
-    // icontext“à‚Ìƒ^[ƒQƒbƒg‚Æ‚Ì‹——£‚ğæ“¾‚µA‚»‚Ì‹——£ˆÈã‚ÌË’ö‚ğ‚Â•¨‚Ì’†‚ÅÅ‚àË’ö‚ª’Z‚¢‚à‚Ì‚ğ—DæA˜A”­‚µ‚È‚¢‚æ‚¤g—p‚·‚é“x—Dæ“x‚ğ—‚Æ‚·j
-    // ‘Io‚µ‚½‹Z‚ğÀs
-    // Às‚µ‚½‹Z‚ªƒŠƒŠ[ƒX‚³‚ê‚½i‹Z‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚ªI—¹‚µ‚½AƒmƒbƒNƒoƒbƒN‚É‚æ‚èƒLƒƒƒ“ƒZƒ‹‚³‚ê‚½“™j‚çA­‚µ‘Ò‚Á‚½ŒãÄ“x‹Z‚Ì‘Io‚É–ß‚éA‚ğƒTƒCƒNƒ‹‚·‚é
+    protected override void Update()
+    {
+        base.Update();
 
-    // 
+        if (_selector == null) return;
+
+        _selector.Tick(Time.deltaTime);
+    }
+
+    protected override void AfterAttackProcess(ActionData _actionData)
+    {
+        DamageWarningPublisher.Publish(this, transform.position, currentDir, _actionData);
+    }
+
+    private async UniTaskVoid ActionLoopAsync(CancellationToken token)
+    {
+        while (context._status.isAlive)
+        {
+            await UniTask.Delay(TimeSpan.FromSeconds(_actionInterval), cancellationToken: token);
+
+            if (!context._status.isAlive) return;
+
+            if (!TryExecuteNextAction()) continue;
+
+            // ActReleaseï¼ˆã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³çµ‚äº†ãƒ»ãƒãƒƒã‚¯ãƒãƒƒã‚¯ãƒ»æ­»äº¡ï¼‰ã§ currentAction ãŒ null ã«æˆ»ã‚‹
+            await UniTask.WaitUntil(() => currentAction == null, cancellationToken: token);
+        }
+    }
+
+    // æŠ€ã‚’é¸ã‚“ã§å®Ÿè¡Œã™ã‚‹ã€‚å®Ÿè¡Œã§ããªã‹ã£ãŸå ´åˆï¼ˆã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒã„ãªã„ã€å…¨æŠ€ã‚¯ãƒ¼ãƒ«ã‚¿ã‚¤ãƒ ä¸­ã€è¡Œå‹•ä¸èƒ½ãªã©ï¼‰ã¯ false
+    private bool TryExecuteNextAction()
+    {
+        if (context.targetEnemy == null) return false;
+
+        Vector3 toTarget = GetHorizontalVectorToTarget();
+
+        int index = _selector.Select(toTarget.magnitude);
+        if (index == BossActionSelector.NoAction) return false;
+
+        // MobCtrler.Action ã¯å¼•æ•°ã®å‘ãã§ã¯ãªã currentDir ã§æŠ€ã‚’å‡ºã™ãŸã‚ã€å…ˆã«ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã¸å‘ã‘ã¦ãŠã
+        if (toTarget != Vector3.zero) UpdateRotate(toTarget, true);
+
+        Action(index, toTarget);
+
+        // Action ã¯ç™ºå‹•ã§ããªã„æ¡ä»¶ã ã¨ä½•ã‚‚è¨€ã‚ãšã«æˆ»ã‚‹ãŸã‚ã€å®Ÿéš›ã«æŠ€ãŒå§‹ã¾ã£ãŸã‹ã§åˆ¤å®šã™ã‚‹
+        if (currentAction == null) return false;
+
+        _selector.NotifyUsed(index);
+        return true;
+    }
+
+    private Vector3 GetHorizontalVectorToTarget()
+    {
+        Vector3 toTarget = context.targetEnemy.transform.position - transform.position;
+        toTarget.y = 0f;
+        return toTarget;
+    }
 }

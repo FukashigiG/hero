@@ -114,7 +114,7 @@ public class MobStatus : MonoBehaviour
         subject_OnHeal.OnNext((healPoint, context));
 
         // hpが0～最大HPの範囲内に収まるようにしつつ、hpを回復量の分だけ増やす
-        hp.Value = Mathf.Clamp((hp.Value - healPoint), 0, maxHP);
+        hp.Value = Mathf.Clamp((hp.Value + healPoint), 0, maxHP);
     }
 
     public void Modifi_Def(int value)

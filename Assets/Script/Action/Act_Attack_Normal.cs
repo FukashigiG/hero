@@ -1,7 +1,5 @@
 ﻿using Cysharp.Threading.Tasks;
-using System.Drawing;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class Act_Attack_Normal : ActionBase
 {

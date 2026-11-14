@@ -34,7 +34,7 @@ public static class ActionClassDataLoader
         {
             string[] values = lines[i].Split(',');
 
-            if (values.Length < 5) continue; // 列数が足りない場合はスキップ
+            if (values.Length < 7) continue; // 列数が足りない場合はスキップ
 
             int id = int.Parse(values[1]);
 

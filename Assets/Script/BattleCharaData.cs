@@ -1,8 +1,9 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
 
 public class BattleCharaData
 {
-    // 各種ステータスや4つの技の情報を持つ
+    // 各種ステータスと技の情報を持つ
+    // 技の数はキャラによって異なる（味方は4つ、ボスはそれ以上も持てる）
 
     // 戦闘移行時に元のキャラのデータを元に作成される
 
@@ -13,36 +14,41 @@ public class BattleCharaData
     int defense;
     int speed;
 
-    ActionData action_A;
-    ActionData action_B;
-    ActionData action_X;
-    ActionData action_Y;
+    ActionData[] actions;
 
     public int HP => hp;
     public int Power => power;
     public int Defense => defense;
     public int Speed => speed;
 
-    public ActionData Action_A => action_A;
-    public ActionData Action_B => action_B;
-    public ActionData Action_X => action_X;
-    public ActionData Action_Y => action_Y;
+    /// <summary>
+    /// 所持している技。味方キャラは 0～3 が A/B/X/Y ボタンに対応する
+    /// </summary>
+    public IReadOnlyList<ActionData> Actions => actions;
 
+    // 既存の呼び出し元（味方・ザコ敵）向け。従来どおり4つの技を持たせる
     public BattleCharaData(int _hp, int _power, int _defence, int firstID = 101, int _speed = 10)
+        : this(_hp, _power, _defence, new[] { firstID, 104, 102, 105 }, _speed)
     {
-        // 後々引数を設定してそっから変数を設定したい
-        
+    }
+
+    /// <summary>
+    /// 任意の数の技を持たせて作成する
+    /// </summary>
+    /// <param name="actionIDs">技のID（ActionData.csv / BossActionData.csv のID）</param>
+    public BattleCharaData(int _hp, int _power, int _defence, IReadOnlyList<int> actionIDs, int _speed = 10)
+    {
         hp = _hp;
         power = _power;
         defense = _defence;
         speed = _speed;
 
-        // csvデータ内のデータから、任意の数値のidのものを元に、ActionDataを持ってくる
-        // action_A = 「何かしらのstaticクラス.static関数(id)」
+        // csvデータ内のデータから、指定されたidのものを元に、ActionDataを持ってくる
+        actions = new ActionData[actionIDs.Count];
 
-        action_A = ActionDataReader.Instanse.GetActionData(firstID);
-        action_B = ActionDataReader.Instanse.GetActionData(104);
-        action_X = ActionDataReader.Instanse.GetActionData(102);
-        action_Y = ActionDataReader.Instanse.GetActionData(105);
+        for (int i = 0; i < actionIDs.Count; i++)
+        {
+            actions[i] = ActionDataReader.Instanse.GetActionData(actionIDs[i]);
+        }
     }
 }
