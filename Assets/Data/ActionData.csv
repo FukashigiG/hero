@@ -1,4 +1,4 @@
-ID,Name,ActTypeID,Power,Reach,CoolTime
+﻿ID,Name,ActTypeID,Power,Reach,CoolTime
 101,通常攻撃,1,20,2,1.6
 102,回転斬り,2,80,3,2.2
 103,スピンダッシュ,3,40,10,2.5

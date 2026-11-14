@@ -1,4 +1,4 @@
-ClassName,ID,AnimationID,Combo,UsageType,ChargeCancellable,Shape
+﻿ClassName,ID,AnimationID,Combo,UsageType,ChargeCancellable,Shape
 Act_Rolling,0,Act_Rolling,1,Normal,true,None
 Act_Attack_Normal,1,Act_Attack_,3,Normal,false,Box
 Act_Attack_Around,2,Act_Attack_Around,1,Normal,false,Circle
