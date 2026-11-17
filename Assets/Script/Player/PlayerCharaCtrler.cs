@@ -2,6 +2,14 @@
 
 public class PlayerCharaCtrler : MobCtrler
 {
+    // キャラごとに使うデータが違うため、プレハブ/シーン上の各キャラで設定する
+    [SerializeField] int charaID; // CharaData.csv のID（味方は 1xx）
+
+    /// <summary>
+    /// CharaData.csv 上でのこのキャラの ID
+    /// </summary>
+    public int CharaID => charaID;
+
     bool controledByPlayer = false;
 
     PlayerContext player;

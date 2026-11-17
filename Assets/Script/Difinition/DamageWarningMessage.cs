@@ -13,7 +13,10 @@ public struct DamageWarningMessage
 
     public float reach;
 
-    public DamageWarningMessage(IAttackReleasable _releasable, Vector3 _pos, Vector3 _dir, ActionShapeType _shape, float _reach)
+    // 形状が Box のときのみ使う横幅
+    public float width;
+
+    public DamageWarningMessage(IAttackReleasable _releasable, Vector3 _pos, Vector3 _dir, ActionShapeType _shape, float _reach, float _width)
     {
         releasable = _releasable;
 
@@ -24,5 +27,7 @@ public struct DamageWarningMessage
         shape = _shape;
 
         reach = _reach;
+
+        width = _width;
     }
 }

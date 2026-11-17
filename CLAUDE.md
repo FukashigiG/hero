@@ -98,6 +98,7 @@
 
 # 作業ルール（Claude への指示）
 
+- 応答（説明・質問・報告・確認など）は日本語で行う
 - 複数ファイルにまたがる変更や設計に関わる変更は、実装前に方針と変更ファイル一覧を提示して確認を取る
 - 次のファイルは直接編集しない: `*.meta`, `*.unity`, `*.prefab`, `*.asset`, `*.inputactions`, `*.controller`, `*.anim`, `*.mat`, `ProjectSettings/`, `Packages/manifest.json`
 - パッケージやプラグインの追加・更新はしない。必要なら提案だけする

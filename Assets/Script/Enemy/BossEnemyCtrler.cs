@@ -5,12 +5,20 @@ using UnityEngine;
 
 /// <summary>
 /// ボスの行動制御。
-/// 技の選出 → 実行 → 技の終了（アニメーション終了・ノックバック等）を待つ → 少し待つ、を繰り返す
+/// 技の選出 → (射程外なら)射程内まで接近 → 実行 → 技の終了（アニメーション終了・ノックバック等）を待つ → 少し待つ、を繰り返す
 /// </summary>
 public class BossEnemyCtrler : MobCtrler
 {
     [Tooltip("技が終わってから次の技を選ぶまでの待ち時間（秒）")]
     [SerializeField] private float _actionInterval = 1f;
+
+    // 射程ぎりぎりで止まると、技が出るまでにターゲットが少し動くだけで外れるため、射程より内側まで寄る
+    [Tooltip("接近時、技の射程からこの距離(m)だけ内側まで寄ってから技を出す")]
+    [SerializeField] private float _approachMargin = 0.5f;
+
+    // ターゲットが逃げ続けると永遠に追いかけてしまうため、上限を設けて選び直させる
+    [Tooltip("接近を諦めて技を選び直すまでの時間（秒）")]
+    [SerializeField] private float _approachTimeout = 5f;
 
     [Tooltip("技を1回使うごとに加算するペナルティ。射程(m)に足して比べるため、大きいほど同じ技を連発しにくくなる")]
     [SerializeField] private float _penaltyPerUse = 3f;
@@ -36,6 +44,9 @@ public class BossEnemyCtrler : MobCtrler
         if (_selector == null) return;
 
         _selector.Tick(Time.deltaTime);
+
+        // NavMeshAgent は updatePosition = false のため、CharacterController で動いた位置を同期させる
+        context._navMeshAgent.nextPosition = transform.position;
     }
 
     protected override void AfterAttackProcess(ActionData _actionData)
@@ -51,22 +62,28 @@ public class BossEnemyCtrler : MobCtrler
 
             if (!context._status.isAlive) return;
 
-            if (!TryExecuteNextAction()) continue;
+            if (!await TryExecuteNextActionAsync(token)) continue;
 
             // ActRelease（アニメーション終了・ノックバック・死亡）で currentAction が null に戻る
             await UniTask.WaitUntil(() => currentAction == null, cancellationToken: token);
         }
     }
 
-    // 技を選んで実行する。実行できなかった場合（ターゲットがいない、全技クールタイム中、行動不能など）は false
-    private bool TryExecuteNextAction()
+    // 技を選び、射程外なら接近してから実行する。
+    // 実行できなかった場合（ターゲットがいない、全技クールタイム中、接近失敗、行動不能など）は false
+    private async UniTask<bool> TryExecuteNextActionAsync(CancellationToken token)
     {
-        if (context.targetEnemy == null) return false;
+        MobContext target = context.targetEnemy;
+        if (target == null) return false;
 
-        Vector3 toTarget = GetHorizontalVectorToTarget();
-
-        int index = _selector.Select(toTarget.magnitude);
+        int index = _selector.Select(GetHorizontalVectorTo(target).magnitude);
         if (index == BossActionSelector.NoAction) return false;
+
+        float stopDistance = Mathf.Max(actions[index].actionData.Reach - _approachMargin, 0f);
+        if (!await ApproachAsync(target, stopDistance, token)) return false;
+
+        // 接近で位置が変わっているため、方向は接近後に取り直す
+        Vector3 toTarget = GetHorizontalVectorTo(target);
 
         // MobCtrler.Action は引数の向きではなく currentDir で技を出すため、先にターゲットへ向けておく
         if (toTarget != Vector3.zero) UpdateRotate(toTarget, true);
@@ -80,9 +97,50 @@ public class BossEnemyCtrler : MobCtrler
         return true;
     }
 
-    private Vector3 GetHorizontalVectorToTarget()
+    // ターゲットとの水平距離が stopDistance 以下になるまで近づく。
+    // 届いたら true。ターゲットの消失・変更、死亡、時間切れの場合は false
+    private async UniTask<bool> ApproachAsync(MobContext target, float stopDistance, CancellationToken token)
     {
-        Vector3 toTarget = context.targetEnemy.transform.position - transform.position;
+        float elapsed = 0f;
+
+        try
+        {
+            while (true)
+            {
+                if (!IsCurrentTarget(target) || !context._status.isAlive) return false;
+
+                if (GetHorizontalVectorTo(target).magnitude <= stopDistance) return true;
+
+                if (elapsed >= _approachTimeout) return false;
+
+                SetInputVector(GetChaseDirection(target));
+
+                await UniTask.Yield(PlayerLoopTiming.Update, token);
+                elapsed += Time.deltaTime;
+            }
+        }
+        finally
+        {
+            // 接近をどう終えても、入力が残って歩き続けないように止める
+            SetInputVector(Vector3.zero);
+        }
+    }
+
+    // 破棄済みのターゲットは自身と == で一致してしまうため、null 判定も併せて行う
+    private bool IsCurrentTarget(MobContext target)
+    {
+        return target != null && context.targetEnemy == target;
+    }
+
+    private Vector3 GetChaseDirection(MobContext target)
+    {
+        context._navMeshAgent.SetDestination(target.transform.position);
+        return context._navMeshAgent.desiredVelocity;
+    }
+
+    private Vector3 GetHorizontalVectorTo(MobContext target)
+    {
+        Vector3 toTarget = target.transform.position - transform.position;
         toTarget.y = 0f;
         return toTarget;
     }

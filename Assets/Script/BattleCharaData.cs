@@ -26,12 +26,6 @@ public class BattleCharaData
     /// </summary>
     public IReadOnlyList<ActionData> Actions => actions;
 
-    // 既存の呼び出し元（味方・ザコ敵）向け。従来どおり4つの技を持たせる
-    public BattleCharaData(int _hp, int _power, int _defence, int firstID = 101, int _speed = 10)
-        : this(_hp, _power, _defence, new[] { firstID, 104, 102, 105 }, _speed)
-    {
-    }
-
     /// <summary>
     /// 任意の数の技を持たせて作成する
     /// </summary>

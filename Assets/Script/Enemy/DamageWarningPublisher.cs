@@ -8,7 +8,7 @@ using UnityEngine;
 public static class DamageWarningPublisher
 {
     /// <summary>
-    /// 技の形状と射程をもとに攻撃予告を発行する
+    /// 技の形状・射程・幅をもとに攻撃予告を発行する
     /// </summary>
     /// <param name="releasable">予告を消すタイミングを通知する攻撃者</param>
     /// <param name="position">予告を表示する位置</param>
@@ -18,7 +18,7 @@ public static class DamageWarningPublisher
     {
         var message = new DamageWarningMessage
         (
-            releasable, position, direction, actionData.ActClassInfo.ShapeType, actionData.Reach
+            releasable, position, direction, actionData.ActClassInfo.ShapeType, actionData.Reach, actionData.Width
         );
 
         MessageBroker.Default.Publish(message);

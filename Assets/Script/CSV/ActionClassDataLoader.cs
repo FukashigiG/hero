@@ -13,7 +13,9 @@ public static class ActionClassDataLoader
     private static readonly Dictionary<string, bool> D_ChargeCancellable = new()
     {
         {"true", true},
-        {"false", false}
+        {"TRUE", true},
+        {"false", false},
+        {"FALSE", false}
     };
 
     private static readonly Dictionary<string, ActionShapeType> D_ShapeType = new()

@@ -1,8 +1,9 @@
 ﻿ClassName,ID,AnimationID,Combo,UsageType,ChargeCancellable,Shape
-Act_Rolling,0,Act_Rolling,1,Normal,true,None
-Act_Attack_Normal,1,Act_Attack_,3,Normal,false,Box
-Act_Attack_Around,2,Act_Attack_Around,1,Normal,false,Circle
-Act_Attack_Dash,3,Act_Attack_Dash,1,Normal,false,Circle
-Act_Attack_Charge,4,Act_Attack_Charge,1,Charge,false,Circle
-Act_Guard,5,Act_Guard,1,Press,false,None
-E_Act_Attack,6,Act_Attack,1,Normal,false,Box
+Act_Rolling,0,Act_Rolling,1,Normal,TRUE,None
+Act_Attack_Normal,1,Act_Attack_,3,Normal,FALSE,Box
+Act_Attack_Around,2,Act_Attack_Around,1,Normal,FALSE,Circle
+Act_Attack_Dash,3,Act_Attack_Dash,1,Normal,FALSE,Circle
+Act_Attack_Charge,4,Act_Attack_Charge,1,Charge,FALSE,Circle
+Act_Guard,5,Act_Guard,1,Press,FALSE,None
+E_Act_Attack,6,Act_Attack,1,Normal,FALSE,Box
+B_Act_Attack_Jump,7,Act_Attack_Jump,1,Normal,FALSE,Circle

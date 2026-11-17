@@ -3645,6 +3645,40 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &779348314
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 779348315}
+  m_Layer: 0
+  m_Name: CSV_Reader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &779348315
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 779348314}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1858926361}
+  - {fileID: 918385142}
+  - {fileID: 913484526}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &811152379
 Mesh:
   m_ObjectHideFlags: 0
@@ -3964,6 +3998,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ActionDataReader
   csv_ActionData: {fileID: 4900000, guid: 15577d07d37258342b446c90b23738fb, type: 3}
   csv_ActionClassData: {fileID: 4900000, guid: 7f8b4eaf3a1d9384b9eb89d2ab1c40a6, type: 3}
+  csv_BossActionData: {fileID: 4900000, guid: 3c934bcd190d77544911efb582187ed9, type: 3}
 --- !u!4 &913484526
 Transform:
   m_ObjectHideFlags: 0
@@ -3972,13 +4007,58 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 913484524}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 779348315}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &918385141
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 918385142}
+  - component: {fileID: 918385143}
+  m_Layer: 0
+  m_Name: CharaDataReader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &918385142
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918385141}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 779348315}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &918385143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918385141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57c1bf223893f3f4ba9411d0275cfc8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharaDataReader
+  _charaDataCsv: {fileID: 4900000, guid: 6725ff955aeca8148b6ad9ed0400dc7f, type: 3}
 --- !u!1 &938888264
 GameObject:
   m_ObjectHideFlags: 0
@@ -5634,6 +5714,51 @@ Transform:
   - {fileID: 1923451781}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1858926360
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1858926361}
+  - component: {fileID: 1858926362}
+  m_Layer: 0
+  m_Name: BossDataReader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1858926361
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1858926360}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 779348315}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1858926362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1858926360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6451ed01adcf0934f850c3d58d90bb73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossDataReader
+  _bossDataCsv: {fileID: 4900000, guid: 3c44a3f17470b0843af1d2c5f3a997b8, type: 3}
 --- !u!1 &1923451780
 GameObject:
   m_ObjectHideFlags: 0
@@ -6375,7 +6500,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d2d716df5639364eb216f0805973c29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  enemyPrefab: {fileID: 1396968310791571609, guid: f63bb52df939fb545abe25fcf56f7f07, type: 3}
+  bossPrefab: {fileID: 8480695741627152747, guid: 4ab89527380636c45a7ac8fa4a8fc678, type: 3}
+  bossSpawnPos: {x: 1, y: 0, z: 5}
+  bossEnemyID: 201
 --- !u!4 &2015328857
 Transform:
   m_ObjectHideFlags: 0
@@ -6737,6 +6864,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 475815778}
     - target: {fileID: 7012029483264086158, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
+      propertyPath: charaID
+      value: 101
+      objectReference: {fileID: 0}
+    - target: {fileID: 7012029483264086158, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
       propertyPath: ctrlerler
       value: 
       objectReference: {fileID: 475815776}
@@ -6762,7 +6893,7 @@ SceneRoots:
   - {fileID: 475815777}
   - {fileID: 27526953}
   - {fileID: 1757715345}
-  - {fileID: 913484526}
   - {fileID: 1368365822}
   - {fileID: 2091563296}
   - {fileID: 2015328857}
+  - {fileID: 779348315}

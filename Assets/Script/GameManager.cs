@@ -2,15 +2,14 @@
 using System.Threading;
 using UnityEngine;
 
+/// <summary>
+/// バトルの進行管理。開始時にボスを1体出現させ、そのボスを倒したらゲームクリアとする
+/// </summary>
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] MobContext enemyPrefab;
-    [SerializeField] int enemyID = 101; // EnemyData.csv のID
-
-    // ボス動作確認用。プレハブ未設定ならボスは生成しない
     [SerializeField] MobContext bossPrefab;
     [SerializeField] Vector3 bossSpawnPos;
-    [SerializeField] int bossEnemyID = 201; // EnemyData.csv のID
+    [SerializeField] int bossEnemyID = 301; // BossData.csv のID
 
     CancellationToken token;
 
@@ -18,38 +17,46 @@ public class GameManager : MonoBehaviour
     {
         token = this.GetCancellationTokenOnDestroy();
 
-        SpawnBoss();
+        MobContext boss = SpawnBoss();
+        if (boss == null) return;
 
-        SpawnEnemyTask().Forget();
+        WaitBossDefeatAsync(boss, token).Forget();
     }
 
-    void SpawnBoss()
+    MobContext SpawnBoss()
     {
-        if (bossPrefab == null) return;
+        // ボスがいないとクリア条件が成立しないため、設定漏れはエラーとして知らせる
+        if (bossPrefab == null)
+        {
+            Debug.LogError("GameManager: bossPrefab が設定されていません");
+            return null;
+        }
 
-        EnemyData bossData = EnemyDataReader.Instance.GetEnemyData(bossEnemyID);
-        if (bossData == null) return;
+        BossData bossData = BossDataReader.Instance.GetBossData(bossEnemyID);
+        if (bossData == null)
+        {
+            Debug.LogError($"GameManager: BossData.csv に ID {bossEnemyID} が見つかりません");
+            return null;
+        }
 
         MobContext ctx = Instantiate(bossPrefab, bossSpawnPos, Quaternion.identity);
 
         ctx.Initialize(bossData.CreateBattleCharaData());
+
+        return ctx;
     }
 
-    async UniTaskVoid SpawnEnemyTask()
+    async UniTaskVoid WaitBossDefeatAsync(MobContext boss, CancellationToken cancellationToken)
     {
-        // マスターデータは不変なので、ループの外で1回だけ取得する
-        EnemyData enemyData = EnemyDataReader.Instance.GetEnemyData(enemyID);
-        if (enemyData == null) return;
+        // 死亡通知は1回だけ待てばよいので、購読ではなく UniTask で待つ
+        await boss._status.onDie.ToUniTask(useFirstValue: true, cancellationToken: cancellationToken);
 
-        while (true)
-        {
-            await UniTask.Delay(2000, cancellationToken: token);
+        OnGameClear();
+    }
 
-            Vector3 randomPos = new Vector3(0, 0, 0);
-
-            MobContext ctx = Instantiate(enemyPrefab, randomPos, Quaternion.identity);
-
-            ctx.Initialize(enemyData.CreateBattleCharaData());
-        }
+    // クリア時の処理はここに集約する（演出・UI・シーン遷移などは今後ここに追加する）
+    void OnGameClear()
+    {
+        Debug.Log("ゲームクリア");
     }
 }

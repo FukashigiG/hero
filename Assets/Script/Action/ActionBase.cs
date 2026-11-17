@@ -22,6 +22,9 @@ public abstract class ActionBase
 
     protected float reach;
 
+    // 形状が Box の技の横幅
+    protected float width;
+
     protected int power;
 
 
@@ -53,6 +56,8 @@ public abstract class ActionBase
         animID = data.ActClassInfo.animationID;
 
         reach = data.Reach;
+
+        width = data.Width;
 
         power = data.Power;
     }
