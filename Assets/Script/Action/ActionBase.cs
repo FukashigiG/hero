@@ -27,6 +27,14 @@ public abstract class ActionBase
 
     protected int power;
 
+    // ヒットした相手をノックバックさせるか
+    protected bool knockBack;
+
+    /// <summary>
+    /// 発動中、使用者がノックバックを受けなくなるか（MobCtrler がノックバック可否の判断に使う）
+    /// </summary>
+    public bool IsSuperArmor { get; private set; }
+
 
 
     // 技の実行関数
@@ -60,5 +68,9 @@ public abstract class ActionBase
         width = data.Width;
 
         power = data.Power;
+
+        knockBack = data.ActClassInfo.KnockBack;
+
+        IsSuperArmor = data.ActClassInfo.SuperArmor;
     }
 }

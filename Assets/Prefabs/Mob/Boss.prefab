@@ -1138,6 +1138,37 @@ Transform:
   - {fileID: 4253475530598847084}
   m_Father: {fileID: 1313619266383793991}
   m_LocalEulerAnglesHint: {x: -9.706317e-16, y: -180, z: 114.58484}
+--- !u!1 &4242665903007887974
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8775289737855615486}
+  m_Layer: 0
+  m_Name: Muzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8775289737855615486
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4242665903007887974}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.8625, z: 3.4125}
+  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4692248987848294956}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4257228979718017508
 GameObject:
   m_ObjectHideFlags: 0
@@ -1744,6 +1775,7 @@ Transform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 6531108405422350887}
+  - {fileID: 8775289737855615486}
   m_Father: {fileID: 1560844732295347566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6417823080484142462
@@ -2078,6 +2110,7 @@ GameObject:
   - component: {fileID: 2925219484278690310}
   - component: {fileID: 6860173651118858508}
   - component: {fileID: 3395875271198232273}
+  - component: {fileID: 2221206445379272900}
   m_Layer: 7
   m_Name: Boss
   m_TagString: Untagged
@@ -2145,6 +2178,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossEnemyCtrler
   _actionInterval: 1
+  _approachMargin: 0.5
+  _approachTimeout: 5
   _penaltyPerUse: 3
   _penaltyRecoveryPerSecond: 1
 --- !u!143 &6860173651118858508
@@ -2165,13 +2200,13 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 1.8
-  m_Radius: 0.25
+  m_Height: 2.4
+  m_Radius: 0.75
   m_SlopeLimit: 45
   m_StepOffset: 0.3
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 0.9, z: 0}
+  m_Center: {x: 0, y: 1.2, z: 0}
 --- !u!195 &3395875271198232273
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -2194,6 +2229,20 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &2221206445379272900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7657989686838064624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34eaee9396efe454a90df031d8345e2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileLauncher
+  _projectilePrefab: {fileID: 7187427844143662963, guid: 809b9734c1eaad641b4b330bf6db961d, type: 3}
+  _muzzle: {fileID: 8775289737855615486}
 --- !u!1 &7747828430042267551
 GameObject:
   m_ObjectHideFlags: 0

@@ -24,6 +24,8 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
 
     // 再生中のアクションがあるかとは別
     bool actable = true;
+    // 派生クラス（AI）が「ノックバック中か」を判断できるように読み取りだけ公開する
+    protected bool isActable => actable;
 
     // 使用中のアクションを保持
     protected ActionBase currentAction = null;
@@ -492,6 +494,10 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
 
     void KnockBack()
     {
+        // スーパーアーマーの技を発動中ならノックバックしない
+        // チャージ中は currentAction がまだ null なので対象外（チャージは中断される）
+        if (currentAction != null && currentAction.IsSuperArmor) return;
+
         // 強制的に現在のアクションをリリースさせる
         ActRelease();
 

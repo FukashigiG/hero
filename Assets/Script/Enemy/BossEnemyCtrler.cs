@@ -60,6 +60,9 @@ public class BossEnemyCtrler : MobCtrler
         {
             await UniTask.Delay(TimeSpan.FromSeconds(_actionInterval), cancellationToken: token);
 
+            // ノックバック中に技を選ぶと、実行はされなくてもターゲットへの旋回だけ起きてしまうため、復帰を待つ
+            await UniTask.WaitUntil(() => isActable || !context._status.isAlive, cancellationToken: token);
+
             if (!context._status.isAlive) return;
 
             if (!await TryExecuteNextActionAsync(token)) continue;
@@ -98,7 +101,7 @@ public class BossEnemyCtrler : MobCtrler
     }
 
     // ターゲットとの水平距離が stopDistance 以下になるまで近づく。
-    // 届いたら true。ターゲットの消失・変更、死亡、時間切れの場合は false
+    // 届いたら true。ターゲットの消失・変更、死亡、ノックバック、時間切れの場合は false
     private async UniTask<bool> ApproachAsync(MobContext target, float stopDistance, CancellationToken token)
     {
         float elapsed = 0f;
@@ -108,6 +111,9 @@ public class BossEnemyCtrler : MobCtrler
             while (true)
             {
                 if (!IsCurrentTarget(target) || !context._status.isAlive) return false;
+
+                // 接近中にノックバックされた場合、そのまま技の実行（旋回）へ進まないよう中断する
+                if (!isActable) return false;
 
                 if (GetHorizontalVectorTo(target).magnitude <= stopDistance) return true;
 

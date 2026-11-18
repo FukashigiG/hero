@@ -30,7 +30,7 @@ public class BattleCharaData
     /// 任意の数の技を持たせて作成する
     /// </summary>
     /// <param name="actionIDs">技のID（ActionData.csv / BossActionData.csv のID）</param>
-    public BattleCharaData(int _hp, int _power, int _defence, IReadOnlyList<int> actionIDs, int _speed = 10)
+    public BattleCharaData(int _hp, int _power, int _defence, IReadOnlyList<int> actionIDs, int _speed = 7)
     {
         hp = _hp;
         power = _power;

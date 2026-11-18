@@ -10,6 +10,7 @@ public static class ActionClassDataLoader
         {"Press", ActionUsageType.Press}
     };
 
+    // ChargeCancellable・KnockBack・SuperArmor の TRUE/FALSE 変換で共用する
     private static readonly Dictionary<string, bool> D_ChargeCancellable = new()
     {
         {"true", true},
@@ -36,7 +37,7 @@ public static class ActionClassDataLoader
         {
             string[] values = lines[i].Split(',');
 
-            if (values.Length < 7) continue; // 列数が足りない場合はスキップ
+            if (values.Length < 9) continue; // 列数が足りない場合はスキップ
 
             int id = int.Parse(values[1]);
 
@@ -47,7 +48,9 @@ public static class ActionClassDataLoader
                 _combo: int.Parse(values[3]),
                 _type: D_UsageType[values[4]],
                 _chargeCancellable: D_ChargeCancellable[values[5]],
-                _shape: D_ShapeType[values[6]]
+                _shape: D_ShapeType[values[6]],
+                _knockBack: D_ChargeCancellable[values[7]],
+                _superArmor: D_ChargeCancellable[values[8]]
 
             );
 

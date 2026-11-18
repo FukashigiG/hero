@@ -1,16 +1,16 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using Cysharp.Threading.Tasks;
 
 public class B_Act_Attack_Jump : ActionBase
 {
     public override void Execute(Vector3 dir, int comboCount = 1, float chargeRate = 0f)
     {
-        // ƒ^[ƒQƒbƒg‚ª‚¢‚é‚È‚çA
+        // ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒã„ã‚‹ãªã‚‰ã€
         if (actor.targetEnemy != null)
         {
-            // •ûŒüƒxƒNƒgƒ‹‚ğƒ^[ƒQƒbƒg‚Ì•û‚Ö•Ï‚¦‚é
+            // æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã‚’ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã®æ–¹ã¸å¤‰ãˆã‚‹
 
-            // ‚»‚Ì•ûŒü‚Éi‚Ş
+            // ãã®æ–¹å‘ã«é€²ã‚€
 
             Vector3 actorPos = actor.transform.position;
             actorPos.y = 0;
@@ -18,19 +18,19 @@ public class B_Act_Attack_Jump : ActionBase
             Vector3 targetPos = actor.targetEnemy.transform.position;
             targetPos.y = 0;
 
-            // ƒ^[ƒQƒbƒg‚Æ©g‚Ì‹——£i‚™¬•ª‚ğ–³‹‚µ‚½‚à‚Ìj
+            // ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã¨è‡ªèº«ã®è·é›¢ï¼ˆï½™æˆåˆ†ã‚’ç„¡è¦–ã—ãŸã‚‚ã®ï¼‰
             float length = (targetPos - actorPos).magnitude;
 
-            // ‹——£‚ª‚ ‚Ü‚è‚É‚à‰“‚©‚Á‚½‚çif (actor.targetEnemy != null)‚ğ”²‚¯o‚·
-            // ‚Æv‚Á‚½‚¯‚ÇÀ‘••û–@‚ª‚í‚©‚ç‚©‚Á‚½‚Ì‚ÅAiNˆÈ“à‚È‚çj‚ÅÀ‘•
+            // è·é›¢ãŒã‚ã¾ã‚Šã«ã‚‚é ã‹ã£ãŸã‚‰if (actor.targetEnemy != null)ã‚’æŠœã‘å‡ºã™
+            // ã¨æ€ã£ãŸã‘ã©å®Ÿè£…æ–¹æ³•ãŒã‚ã‹ã‚‰ã‹ã£ãŸã®ã§ã€ï¼ˆNä»¥å†…ãªã‚‰ï¼‰ã§å®Ÿè£…
             if (length <= 12f)
             {
-                // •ûŒüƒxƒNƒgƒ‹‚ğã‘‚«
+                // æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã‚’ä¸Šæ›¸ã
                 dir = (targetPos - actorPos).normalized;
             }
         }
 
-        // w’è‚Ì•ûŒü‚Ö‘¦À‚ÉŒü‚­
+        // æŒ‡å®šã®æ–¹å‘ã¸å³åº§ã«å‘ã
         actor._mobCtrler.UpdateRotate(dir, true);
 
         actor._animator.Play(animID);
@@ -42,14 +42,14 @@ public class B_Act_Attack_Jump : ActionBase
     {
         await UniTask.Delay(600);
 
-        // ‹——£‚¾‚¯ˆÚ“®(‚»‚Ì‹——£‚Ü‚ñ‚ÜˆÚ“®‚·‚é‚Æ‚ß‚è‚Ş‚©‚à‚È‚Ì‚Å‚·‚±‚µ’Z‚­‚µ‚Ä‚é)
+        // è·é›¢ã ã‘ç§»å‹•(ãã®è·é›¢ã¾ã‚“ã¾ç§»å‹•ã™ã‚‹ã¨ã‚ã‚Šè¾¼ã‚€ã‹ã‚‚ãªã®ã§ã™ã“ã—çŸ­ãã—ã¦ã‚‹)
         actor._mobCtrler.MoveTask(dir, 7, 0.7f).Forget();
     }
 
     public override void Action(Vector3 dir)
     {
-        // UŒ‚”»’è‚ğo‚·ˆ—
-        // ”ÍˆÍ“à‚Ì‚ğæ“¾‚·‚é•û®
+        // æ”»æ’ƒåˆ¤å®šã‚’å‡ºã™å‡¦ç†
+        // ç¯„å›²å†…ã®ã‚’å–å¾—ã™ã‚‹æ–¹å¼
 
         Vector3 center = actor.transform.position;
 
@@ -60,10 +60,10 @@ public class B_Act_Attack_Jump : ActionBase
         {
             if (hit.TryGetComponent(out MobContext ctxt) && ctxt.isPlayerSide != actor.isPlayerSide)
             {
-                // ‹ZˆĞ—Í‚Æg—pÒ‚ÌUŒ‚—Í‚ğŒ³‚É‚µ‚½AÅI“I‚ÈˆĞ—Í‚ğŒvZ
+                // æŠ€å¨åŠ›ã¨ä½¿ç”¨è€…ã®æ”»æ’ƒåŠ›ã‚’å…ƒã«ã—ãŸã€æœ€çµ‚çš„ãªå¨åŠ›ã‚’è¨ˆç®—
                 int attackPoint = DamageFormula.Cal_AttackPoint(actor._status.Power, this.power);
 
-                ctxt._status.GetAttack(attackPoint, true);
+                ctxt._status.GetAttack(attackPoint, knockBack);
             }
         }
     }
