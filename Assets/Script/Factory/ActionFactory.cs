@@ -14,7 +14,8 @@ public static class ActionFactory
         {5, () => new Act_Guard()},
         {6, () => new E_Act_Attack()},
         {7, () => new B_Act_Attack_Jump()},
-        {8, () => new Act_Shot()}
+        {8, () => new Act_Shot()},
+        {9, () => new Act_Attack_Tackle()}
     };
 
     public static ActionBase CreateAction(ActionData data, MobContext _actor)

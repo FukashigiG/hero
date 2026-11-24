@@ -8,3 +8,4 @@ Act_Guard,5,Act_Guard,1,Press,FALSE,None,FALSE,TRUE
 E_Act_Attack,6,Act_Attack,1,Normal,FALSE,Box,TRUE,FALSE
 B_Act_Attack_Jump,7,Act_Attack_Jump,1,Normal,FALSE,Circle,TRUE,TRUE
 Act_Shot,8,Act_Shot,1,Normal,FALSE,Box,TRUE,FALSE
+B_Act_Attack_Tackle,9,Act_Attack_Tackle,1,Normal,FALSE,Box,TRUE,TRUE
