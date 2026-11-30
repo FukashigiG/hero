@@ -19,18 +19,21 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
     protected Vector3 currentDir = Vector3.forward;
 
     // 自分が扱う各技とクールタイムなどの情報
-    public ActionControl[] actions { get; private set; } = new ActionControl[4];
+    // 数はキャラごとに異なる（charaData.Actions の数に合わせて Initialize で作成）
+    public ActionControl[] actions { get; private set; } = Array.Empty<ActionControl>();
 
     // 再生中のアクションがあるかとは別
     bool actable = true;
+    // 派生クラス（AI）が「ノックバック中か」を判断できるように読み取りだけ公開する
+    protected bool isActable => actable;
 
     // 使用中のアクションを保持
     protected ActionBase currentAction = null;
 
-    // 現在監視対象のアクション制御のID（0～3）
-    int monitoredTargetActionID; 
+    // 現在監視対象のアクション制御のID（actions のインデックス）
+    int monitoredTargetActionID;
     // 現在何かしらを監視中であるかのフラグ
-    bool isMonitoring => (0 <= monitoredTargetActionID && monitoredTargetActionID <= 3);
+    bool isMonitoring => (0 <= monitoredTargetActionID && monitoredTargetActionID < actions.Length);
 
     // 現在のチャージ量、割合
     float chargeValue = -1;
@@ -59,12 +62,14 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
         context._status.onKnockBack.Subscribe(x => KnockBack()).AddTo(this);
         context._status.onDie.Subscribe(x => Die()).AddTo(this);
 
-        actions[0] = new ActionControl(_context.charaData.Action_A, 0);
-        actions[1] = new ActionControl(_context.charaData.Action_B, 1);
-        actions[2] = new ActionControl(_context.charaData.Action_X, 2);
-        actions[3] = new ActionControl(_context.charaData.Action_Y, 3);
+        var actionDatas = _context.charaData.Actions;
+        actions = new ActionControl[actionDatas.Count];
+        for (int i = 0; i < actionDatas.Count; i++)
+        {
+            actions[i] = new ActionControl(actionDatas[i], i);
+        }
 
-        SearchTargetTask().Forget();
+        SearchTargetTask(destroyCancellationToken).Forget();
     }
 
 
@@ -181,12 +186,13 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
 
 
     // ターゲット探索
-    async UniTaskVoid SearchTargetTask()
+    // token: 敵は死亡後に Destroy されるため、破棄と同時にループを止めるのに使う
+    async UniTaskVoid SearchTargetTask(CancellationToken token)
     {
         while (true)
         {
             // 0.1秒に一回、探索を行う
-            await UniTask.Delay(100);
+            await UniTask.Delay(100, cancellationToken: token);
 
             // 生きてない又は既にターゲットがいるならコンテ
             if(! context._status.isAlive) continue;
@@ -216,7 +222,11 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
                 {
                     float dist = Vector3.Distance(transform.position, searchResults[i].transform.position);
 
-                    if(dist < clothset) closestEnemy = searchResults[i].gameObject;
+                    if(dist < clothset)
+                    {
+                        clothset = dist;
+                        closestEnemy = searchResults[i].gameObject;
+                    }
                 }
             }
 
@@ -263,8 +273,8 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
     // 将来的には技データを引数にしたほうがええかも？
     public void Action(int id, Vector3 dir)
     {
-        // idの値が４以上なら無視（技は0~3までの4つのみの想定なので）
-        if (id >= 4) return;
+        // 所持している技の範囲外のidなら無視
+        if (id < 0 || id >= actions.Length) return;
 
         // 行動不能ならリターン
         if(! actable) return;
@@ -484,6 +494,10 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
 
     void KnockBack()
     {
+        // スーパーアーマーの技を発動中ならノックバックしない
+        // チャージ中は currentAction がまだ null なので対象外（チャージは中断される）
+        if (currentAction != null && currentAction.IsSuperArmor) return;
+
         // 強制的に現在のアクションをリリースさせる
         ActRelease();
 

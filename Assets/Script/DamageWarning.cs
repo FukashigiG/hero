@@ -5,24 +5,28 @@ using UnityEngine.Rendering.Universal;
 public class DamageWarning : MonoBehaviour
 {
     [SerializeField] DecalProjector decalProjector;
+    [SerializeField] Material boxMaterial;
+    [SerializeField] Material circleMaterial;
+    // 実際の攻撃範囲ぴったりだと端で当たったときに予告外に見えるため、少し大きめに表示する
+    [SerializeField] float sizeMargin = 0.2f;
 
-    // 方向、サイズ、（形？）を指定
+    // 方向、サイズ、形を指定
     public void Initialize(DamageWarningMessage message)
     {
         transform.position = message.pos;
 
-        // ちょっと大き目に表示する
-        message.reach += 0.2f;
+        float displayReach = message.reach + sizeMargin;
 
         switch (message.shape)
         {
             case ActionShapeType.Box:
 
-                // 四角形マテリアルを適用
+                decalProjector.material = boxMaterial;
 
-                decalProjector.size = new Vector3(1.2f, message.reach, 4);
+                float displayWidth = message.width + sizeMargin;
+                decalProjector.size = new Vector3(displayWidth, displayReach, 4);
 
-                decalProjector.pivot = Vector3.up * message.reach * 0.5f;
+                decalProjector.pivot = Vector3.up * displayReach * 0.5f;
 
                 transform.rotation = Quaternion.LookRotation(message.dir, Vector3.up);
 
@@ -30,9 +34,11 @@ public class DamageWarning : MonoBehaviour
 
             case ActionShapeType.Circle:
 
-                // 円形マテリアルを適用
+                decalProjector.material = circleMaterial;
 
-                decalProjector.size = new Vector3(message.reach, message.reach, 4);
+                // reach は半径なので、DecalProjector のサイズ（直径）は2倍にする
+                float diameter = displayReach * 2;
+                decalProjector.size = new Vector3(diameter, diameter, 4);
 
                 break;
         }

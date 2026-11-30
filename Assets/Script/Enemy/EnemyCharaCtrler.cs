@@ -58,12 +58,7 @@ public class EnemyCharaCtrler : MobCtrler
 
     protected override void AfterAttackProcess(ActionData _actionData)
     {
-        DamageWarningMessage _message = new DamageWarningMessage
-        (
-            this, transform.position, currentDir, _actionData.ActClassInfo.ShapeType, _actionData.Reach
-        );
-
-        MessageBroker.Default.Publish(_message);
+        DamageWarningPublisher.Publish(this, transform.position, currentDir, _actionData);
     }   
 
     protected override void Die()

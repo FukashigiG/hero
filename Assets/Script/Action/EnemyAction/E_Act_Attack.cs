@@ -39,7 +39,8 @@ public class E_Act_Attack : ActionBase
         // 範囲内のを取得する方式
 
         Vector3 center = actor.transform.position + dir * reach / 2 + Vector3.up * 0.9f;
-        Vector3 size = new Vector3(0.5f, 0.5f, reach / 2);
+        // OverlapBox は半分の大きさを受け取るので、幅と射程を半分にする
+        Vector3 size = new Vector3(width / 2, 0.5f, reach / 2);
         Quaternion rotate = Quaternion.LookRotation(dir, Vector3.up);
 
         Collider[] hits = Physics.OverlapBox(center, size, rotate);
@@ -61,7 +62,7 @@ public class E_Act_Attack : ActionBase
                 // 技威力と使用者の攻撃力を元にした、最終的な威力を計算
                 int attackPoint = DamageFormula.Cal_AttackPoint(actor._status.Power, this.power);
 
-                ctxt._status.GetAttack(attackPoint, true);
+                ctxt._status.GetAttack(attackPoint, knockBack);
             }
         }
     }

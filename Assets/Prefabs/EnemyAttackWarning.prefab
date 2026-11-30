@@ -107,3 +107,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackWarning
   decalProjector: {fileID: 95494881154010192}
+  boxMaterial: {fileID: 2100000, guid: 937c952162820024bace3c05063e9058, type: 2}
+  circleMaterial: {fileID: 2100000, guid: ae3e55d7065a40a4fafd6ea4df37cb14, type: 2}

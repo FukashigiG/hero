@@ -22,7 +22,18 @@ public abstract class ActionBase
 
     protected float reach;
 
+    // 形状が Box の技の横幅
+    protected float width;
+
     protected int power;
+
+    // ヒットした相手をノックバックさせるか
+    protected bool knockBack;
+
+    /// <summary>
+    /// 発動中、使用者がノックバックを受けなくなるか（MobCtrler がノックバック可否の判断に使う）
+    /// </summary>
+    public bool IsSuperArmor { get; private set; }
 
 
 
@@ -54,6 +65,12 @@ public abstract class ActionBase
 
         reach = data.Reach;
 
+        width = data.Width;
+
         power = data.Power;
+
+        knockBack = data.ActClassInfo.KnockBack;
+
+        IsSuperArmor = data.ActClassInfo.SuperArmor;
     }
 }

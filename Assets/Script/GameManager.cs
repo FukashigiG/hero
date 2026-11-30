@@ -2,9 +2,14 @@
 using System.Threading;
 using UnityEngine;
 
+/// <summary>
+/// バトルの進行管理。開始時にボスを1体出現させ、そのボスを倒したらゲームクリアとする
+/// </summary>
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] MobContext enemyPrefab;
+    [SerializeField] MobContext bossPrefab;
+    [SerializeField] Vector3 bossSpawnPos;
+    [SerializeField] int bossEnemyID = 301; // BossData.csv のID
 
     CancellationToken token;
 
@@ -12,22 +17,46 @@ public class GameManager : MonoBehaviour
     {
         token = this.GetCancellationTokenOnDestroy();
 
-        SpawnEnemyTask().Forget();
+        MobContext boss = SpawnBoss();
+        if (boss == null) return;
+
+        WaitBossDefeatAsync(boss, token).Forget();
     }
 
-    async UniTaskVoid SpawnEnemyTask()
+    MobContext SpawnBoss()
     {
-        while (true)
+        // ボスがいないとクリア条件が成立しないため、設定漏れはエラーとして知らせる
+        if (bossPrefab == null)
         {
-            await UniTask.Delay(2000, cancellationToken: token);
-
-            Vector3 randomPos = new Vector3(0, 0, 0);
-
-            MobContext ctx = Instantiate(enemyPrefab, randomPos, Quaternion.identity);
-
-            BattleCharaData d = new BattleCharaData(46, 8, 8, 107, 8);
-
-            ctx.Initialize(d);
+            Debug.LogError("GameManager: bossPrefab が設定されていません");
+            return null;
         }
+
+        BossData bossData = BossDataReader.Instance.GetBossData(bossEnemyID);
+        if (bossData == null)
+        {
+            Debug.LogError($"GameManager: BossData.csv に ID {bossEnemyID} が見つかりません");
+            return null;
+        }
+
+        MobContext ctx = Instantiate(bossPrefab, bossSpawnPos, Quaternion.identity);
+
+        ctx.Initialize(bossData.CreateBattleCharaData());
+
+        return ctx;
+    }
+
+    async UniTaskVoid WaitBossDefeatAsync(MobContext boss, CancellationToken cancellationToken)
+    {
+        // 死亡通知は1回だけ待てばよいので、購読ではなく UniTask で待つ
+        await boss._status.onDie.ToUniTask(useFirstValue: true, cancellationToken: cancellationToken);
+
+        OnGameClear();
+    }
+
+    // クリア時の処理はここに集約する（演出・UI・シーン遷移などは今後ここに追加する）
+    void OnGameClear()
+    {
+        Debug.Log("ゲームクリア");
     }
 }

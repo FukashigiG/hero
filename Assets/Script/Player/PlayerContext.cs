@@ -35,9 +35,14 @@ public class PlayerContext : MonoBehaviour
     {
         foreach(var chara in partyMembers)
         {
-            var data = new BattleCharaData(100, 10, 10);
+            CharaData charaData = CharaDataReader.Instance.GetCharaData(chara.CharaID);
+            if (charaData == null)
+            {
+                Debug.LogError($"PlayerContext: {chara.gameObject.name} のキャラID {chara.CharaID} が CharaData.csv に見つかりません");
+                continue;
+            }
 
-            chara.GetComponent<MobContext>().Initialize(data);
+            chara.GetComponent<MobContext>().Initialize(charaData.CreateBattleCharaData());
         }
 
         playerCtrler = GetComponent<PlayerCtrler>();

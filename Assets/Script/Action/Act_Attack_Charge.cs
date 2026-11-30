@@ -1,7 +1,5 @@
 ﻿using Cysharp.Threading.Tasks;
-using System.Drawing;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class Act_Attack_Charge : ActionBase
 {
@@ -64,7 +62,7 @@ public class Act_Attack_Charge : ActionBase
                 // 技威力と使用者の攻撃力を元にした、最終的な威力を計算
                 int attackPoint = DamageFormula.Cal_AttackPoint(actor._status.Power, this.power);
 
-                ctxt._status.GetAttack(attackPoint, true);
+                ctxt._status.GetAttack(attackPoint, knockBack);
             }
         }
     }

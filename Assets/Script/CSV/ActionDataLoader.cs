@@ -18,7 +18,7 @@ public static class ActionDataLoader
         {
             string[] values = lines[i].Split(',');
 
-            if (values.Length < 6) continue; // 列数が足りない場合はスキップ
+            if (values.Length < 7) continue; // 列数が足りない場合はスキップ
 
             int classID = int.Parse(values[2]);
             classDataMaster.TryGetValue(classID, out var classData);
@@ -32,7 +32,8 @@ public static class ActionDataLoader
                 _classData: classData,
                 _power: int.Parse(values[3]),
                 _reach: float.Parse(values[4]),
-                _coolTime: float.Parse(values[5])
+                _width: float.Parse(values[5]),
+                _coolTime: float.Parse(values[6])
             );
 
             // マスターデータとして保持
