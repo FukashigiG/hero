@@ -1180,6 +1180,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerContext
   cinemachineCamera: {fileID: 2145660828}
   enemyAttackWarn: {fileID: 506603919967492736, guid: 021fc58846803124bb0539ea450f19b3, type: 3}
+  gameManager: {fileID: 2015328856}
   partyMembers:
   - {fileID: 828419864}
 --- !u!114 &475815779

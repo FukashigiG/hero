@@ -10,6 +10,14 @@ public class PlayerContext : MonoBehaviour
 
     [SerializeField] DamageWarning enemyAttackWarn;
 
+    // 味方の状況観測にボスを教えるために参照する
+    [SerializeField] GameManager gameManager;
+
+    /// <summary>
+    /// 出現中のボス。出現前は Value が null
+    /// </summary>
+    public IReadOnlyReactiveProperty<MobContext> boss => gameManager.Boss;
+
     public PlayerCtrler playerCtrler {  get; private set; }
     public PlayerGadget playerGadget {  get; private set; }
 
@@ -33,6 +41,16 @@ public class PlayerContext : MonoBehaviour
 
     private void Start()
     {
+        // 味方の初期化（状況観測の作成）でボスの参照を使うため、設定漏れを先に知らせる
+        if (gameManager == null)
+        {
+            Debug.LogError("PlayerContext: gameManager が設定されていません");
+            return;
+        }
+
+        playerCtrler = GetComponent<PlayerCtrler>();
+        playerGadget = GetComponent<PlayerGadget>();
+
         foreach(var chara in partyMembers)
         {
             CharaData charaData = CharaDataReader.Instance.GetCharaData(chara.CharaID);
@@ -45,11 +63,8 @@ public class PlayerContext : MonoBehaviour
             chara.GetComponent<MobContext>().Initialize(charaData.CreateBattleCharaData());
         }
 
-        playerCtrler = GetComponent<PlayerCtrler>();
-        playerGadget = GetComponent<PlayerGadget>();
-
         controlTarget = partyMembers[0];
-        controlTarget.BeControled();
+        controlTarget.BeControled(playerCtrler.CommandSource);
 
         PlayerUIElementManager.Instance.Initialize(this);
 
@@ -83,7 +98,7 @@ public class PlayerContext : MonoBehaviour
 
         controlTarget = partyMembers[index];
 
-        controlTarget.BeControled();
+        controlTarget.BeControled(playerCtrler.CommandSource);
 
         cinemachineCamera.Follow = controlTarget.transform;
 
