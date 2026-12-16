@@ -51,6 +51,20 @@ public class BattleSituation
     /// <summary>いま出ている攻撃予告</summary>
     public IReadOnlyList<WarningState> Warnings => _warnings;
 
+    /// <summary>
+    /// 自分の体が、いま出ている攻撃予告のどれかの範囲に重なっているか
+    /// </summary>
+    public bool IsSelfInAnyWarning()
+    {
+        // 毎フレーム呼ばれうるため、LINQ を使わずに回す
+        for (int i = 0; i < _warnings.Count; i++)
+        {
+            if (_warnings[i].Area.Contains(Self.Position, SelfRadius)) return true;
+        }
+
+        return false;
+    }
+
     internal void SetTime(float time)
     {
         Time = time;
@@ -164,13 +178,20 @@ public readonly struct ActionSlotState
 /// </summary>
 public readonly struct WarningState
 {
+    /// <summary>
+    /// 予告の通し番号（観測しているキャラごとに 1 から振る）。
+    /// ログで「どの予告に何秒で反応したか」を結び付けるために使う
+    /// </summary>
+    public int Id { get; }
+
     public WarningArea Area { get; }
 
     /// <summary>予告が出てからの経過時間（秒）</summary>
     public float Elapsed { get; }
 
-    public WarningState(WarningArea area, float elapsed)
+    public WarningState(int id, WarningArea area, float elapsed)
     {
+        Id = id;
         Area = area;
         Elapsed = elapsed;
     }

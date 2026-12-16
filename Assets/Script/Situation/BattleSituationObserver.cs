@@ -16,6 +16,11 @@ public class BattleSituationObserver : IDisposable
     private readonly BattleSituation _situation = new BattleSituation();
     private readonly List<ActiveWarning> _activeWarnings = new List<ActiveWarning>();
     private readonly CompositeDisposable _disposables = new CompositeDisposable();
+    private readonly Subject<WarningState> _warningStarted = new Subject<WarningState>();
+    private readonly Subject<int> _warningEnded = new Subject<int>();
+
+    // 予告の通し番号。0 は「予告なし」として空けておく
+    private int _lastWarningId;
 
     // ログと BT など、同じフレームに複数から呼ばれても集め直さないようにする
     private int _capturedFrame = -1;
@@ -29,10 +34,24 @@ public class BattleSituationObserver : IDisposable
         _party = party;
         _boss = boss;
 
+        _warningStarted.AddTo(_disposables);
+        _warningEnded.AddTo(_disposables);
+
         MessageBroker.Default.Receive<DamageWarningMessage>()
             .Subscribe(OnWarningPublished)
             .AddTo(_disposables);
     }
+
+    /// <summary>
+    /// 攻撃予告が出た瞬間に通知する。Capture() は自分の Update でしか呼ばれないため、
+    /// 反応時間を正確に測りたいログはこちらで発生時刻を受け取る
+    /// </summary>
+    public IObservable<WarningState> WarningStarted => _warningStarted;
+
+    /// <summary>
+    /// 攻撃予告が消えた（攻撃が出た・終わった）瞬間に、その予告の Id を通知する
+    /// </summary>
+    public IObservable<int> WarningEnded => _warningEnded;
 
     /// <summary>
     /// 現在の状況を集めて返す。同じフレーム内で2回目以降は集め直さずに同じものを返す。
@@ -121,13 +140,14 @@ public class BattleSituationObserver : IDisposable
 
         foreach (var warning in _activeWarnings)
         {
-            _situation.AddWarning(new WarningState(warning.Area, Time.time - warning.PublishedTime));
+            _situation.AddWarning(new WarningState(warning.Id, warning.Area, Time.time - warning.PublishedTime));
         }
     }
 
     private void OnWarningPublished(DamageWarningMessage message)
     {
-        var warning = new ActiveWarning(new WarningArea(message), Time.time);
+        _lastWarningId++;
+        var warning = new ActiveWarning(_lastWarningId, new WarningArea(message), Time.time);
 
         // 予告の表示（DamageWarning）と同じく、攻撃が出た・終わった最初の通知で消す
         warning.ReleaseSubscription = message.releasable.onAttackRelease
@@ -135,12 +155,16 @@ public class BattleSituationObserver : IDisposable
             .Subscribe(_ => RemoveWarning(warning));
 
         _activeWarnings.Add(warning);
+
+        _warningStarted.OnNext(new WarningState(warning.Id, warning.Area, 0f));
     }
 
     private void RemoveWarning(ActiveWarning warning)
     {
         _activeWarnings.Remove(warning);
         warning.ReleaseSubscription.Dispose();
+
+        _warningEnded.OnNext(warning.Id);
     }
 
     private static MobState ToMobState(MobContext mob)
@@ -162,12 +186,14 @@ public class BattleSituationObserver : IDisposable
     // 予告の範囲と、それを消すための購読をまとめて持つ
     private class ActiveWarning
     {
+        public int Id { get; }
         public WarningArea Area { get; }
         public float PublishedTime { get; }
         public IDisposable ReleaseSubscription { get; set; }
 
-        public ActiveWarning(WarningArea area, float publishedTime)
+        public ActiveWarning(int id, WarningArea area, float publishedTime)
         {
+            Id = id;
             Area = area;
             PublishedTime = publishedTime;
         }

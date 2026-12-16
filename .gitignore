@@ -83,3 +83,10 @@ crashlytics-build.properties
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db.meta
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
 /[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
+
+# プレイログ（参加者のデータを含むためコミットしない）
+/PlayLogs/
+# 集計の出力
+/Analysis/output/
+__pycache__/
+/Analysis/.venv/

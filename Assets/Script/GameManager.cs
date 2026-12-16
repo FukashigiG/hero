@@ -1,4 +1,5 @@
 ﻿using Cysharp.Threading.Tasks;
+using System;
 using System.Threading;
 using UniRx;
 using UnityEngine;
@@ -21,11 +22,23 @@ public class GameManager : MonoBehaviour
     public IReadOnlyReactiveProperty<MobContext> Boss => boss;
     ReactiveProperty<MobContext> boss = new ReactiveProperty<MobContext>();
 
+    /// <summary>
+    /// BossData.csv 上での出現させるボスの ID
+    /// </summary>
+    public int BossEnemyID => bossEnemyID;
+
+    /// <summary>
+    /// ゲームクリアしたときに1回だけ通知する。プレイログの記録（PlayLogSession）が記録を締めるために使う
+    /// </summary>
+    public IObservable<Unit> GameCleared => gameCleared;
+    Subject<Unit> gameCleared = new Subject<Unit>();
+
     private void Start()
     {
         token = this.GetCancellationTokenOnDestroy();
 
         boss.AddTo(this);
+        gameCleared.AddTo(this);
 
         MobContext spawned = SpawnBoss();
         if (spawned == null) return;
@@ -70,5 +83,7 @@ public class GameManager : MonoBehaviour
     void OnGameClear()
     {
         Debug.Log("ゲームクリア");
+
+        gameCleared.OnNext(Unit.Default);
     }
 }

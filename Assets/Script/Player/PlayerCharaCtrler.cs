@@ -23,6 +23,19 @@ public class PlayerCharaCtrler : MobCtrler
 
     BattleSituationObserver situationObserver;
 
+    // ログを記録していないときは null
+    CharaLogRecorder logRecorder;
+
+    /// <summary>
+    /// 人間が操作しているか
+    /// </summary>
+    public bool IsControlledByHuman => commandSource != aiCommandSource;
+
+    /// <summary>
+    /// 操作されていないときに使う AI の種類（入力元の型名）。ログにどの AI で記録したかを残すために使う
+    /// </summary>
+    public string AiSourceName => aiCommandSource != null ? aiCommandSource.GetType().Name : string.Empty;
+
     public override void Initialize(MobContext _context)
     {
         base.Initialize(_context);
@@ -37,7 +50,38 @@ public class PlayerCharaCtrler : MobCtrler
 
     private void OnDestroy()
     {
+        StopRecording();
+
         if (situationObserver != null) situationObserver.Dispose();
+    }
+
+    /// <summary>
+    /// プレイログの記録を始める。初期化（Initialize）の後に呼ぶ
+    /// </summary>
+    /// <param name="frames">frames.csv の書き出し先</param>
+    /// <param name="events">events.csv の書き出し先</param>
+    public void StartRecording(CsvLogWriter frames, CsvLogWriter events)
+    {
+        // CharaData.csv にキャラが見つからず初期化されなかった場合は、記録できる状況が無い
+        if (situationObserver == null)
+        {
+            Debug.LogError($"PlayerCharaCtrler: {gameObject.name} は初期化されていないため、ログを記録できません");
+            return;
+        }
+
+        StopRecording();
+        logRecorder = new CharaLogRecorder(context, charaID, situationObserver, frames, events);
+    }
+
+    /// <summary>
+    /// プレイログの記録をやめる
+    /// </summary>
+    public void StopRecording()
+    {
+        if (logRecorder == null) return;
+
+        logRecorder.Dispose();
+        logRecorder = null;
     }
 
     /// <summary>
@@ -53,7 +97,12 @@ public class PlayerCharaCtrler : MobCtrler
     {
         if (context == null) return;
 
-        ApplyCommand(commandSource.ReadCommand());
+        MobCommand command = commandSource.ReadCommand();
+
+        // 入力を反映する前の状況と組にして残す（「この状況でこう入力した」の形にするため）
+        if (logRecorder != null) logRecorder.RecordFrame(situationObserver.Capture(), command, IsControlledByHuman);
+
+        ApplyCommand(command);
 
         // 本体の移動処理
         base.Update();

@@ -57,6 +57,14 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
     public IObservable<Unit> onAttackRelease => subject_OnAttackRelease;
     Subject<Unit> subject_OnAttackRelease = new();
 
+    /// <summary>
+    /// 技が実際に発動したときに、その技の actions インデックスを通知する。
+    /// チャージ技はチャージ開始ではなく、離して発動したときに通知する
+    /// </summary>
+    // ボタンを押してもクールタイム中などは何も起きないため、ログで「押した」と「出た」を区別するのに使う
+    public IObservable<int> onActionStarted => subject_OnActionStarted;
+    Subject<int> subject_OnActionStarted = new();
+
 
 
     // 初期化処理
@@ -391,6 +399,9 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
         }
 
 
+        // Normal / Press は上で currentAction が入る。Charge はまだ発動していない（Actioff で通知する）
+        if (currentAction != null) subject_OnActionStarted.OnNext(id);
+
         // 最後に、監視対象の情報を保持
         monitoredTargetActionID = id;
 
@@ -448,6 +459,8 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
 
                 // アクションを実行したらチャージを終える
                 ChargeCancel();
+
+                subject_OnActionStarted.OnNext(inputID);
 
                 break;
 
