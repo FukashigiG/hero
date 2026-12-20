@@ -1,5 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 using UniRx;
 
@@ -9,30 +8,35 @@ public class PlayerCtrler : MonoBehaviour
 
     [SerializeField] PlayerInput playerInput;
 
-    // 現在向いてる方向
-    Vector3 _dir;
+    // 毎フレーム actions["Move"] を引かないようにキャッシュする
+    InputAction moveAction;
+
+    /// <summary>
+    /// 人間の操作をコマンドにしたもの。PlayerContext が操作キャラに渡す
+    /// </summary>
+    public IMobCommandSource CommandSource => commandBuffer;
+    // 入力をキャラへ直接渡さず一度コマンドにするのは、AI の入力と同じ形で扱う（ログで比べる）ため
+    PlayerCommandBuffer commandBuffer;
 
 
     public IReadOnlyReactiveProperty<bool> GadgedMode => gadgetMode;
     ReactiveProperty<bool> gadgetMode = new ReactiveProperty<bool>(false);
+
+    private void Awake()
+    {
+        moveAction = playerInput.actions["Move"];
+
+        commandBuffer = new PlayerCommandBuffer(GetInput);
+    }
 
     void Initialize()
     {
         // 敵モブの攻撃通知を購読して、予告を表示させる
     }
 
-    private void Update()
-    {
-        Vector3 inputDir = GetInput();
-
-        playerContext.controlTarget.SetInputVector(inputDir);
-
-        if(true)
-        {
-            // ターゲット敵探索、どこで処理しようね
-            // 操作対象のmobContextのターゲットを上書きしようとする感じか、一旦
-        }
-    }
+    // 移動入力は PlayerCommandBuffer が読まれるたびに GetInput で取りに行くため、ここで毎フレーム渡す必要はなくなった
+    // TODO（既存のメモ）: ターゲット敵探索、どこで処理しようね
+    //   操作対象のmobContextのターゲットを上書きしようとする感じか、一旦
 
     void OnAction_A()
     {
@@ -42,43 +46,43 @@ public class PlayerCtrler : MonoBehaviour
         }
         else
         {
-            playerContext.controlTarget.Action(0, GetInput());
+            commandBuffer.Press(0);
         }
     }
 
     void OnAction_B()
     {
-        playerContext.controlTarget.Action(1, GetInput());
+        commandBuffer.Press(1);
     }
 
     void OnAction_X()
     {
-        playerContext.controlTarget.Action(2, GetInput());
+        commandBuffer.Press(2);
     }
 
     void OnAction_Y()
     {
-        playerContext.controlTarget.Action(3, GetInput());
+        commandBuffer.Press(3);
     }
 
     void OnAction_A_Release()
     {
-        playerContext.controlTarget.Actioff(0, GetInput());
+        commandBuffer.Release(0);
     }
 
     void OnAction_B_Release()
     {
-        playerContext.controlTarget.Actioff(1, GetInput());
+        commandBuffer.Release(1);
     }
 
     void OnAction_X_Release()
     {
-        playerContext.controlTarget.Actioff(2, GetInput());
+        commandBuffer.Release(2);
     }
 
     void OnAction_Y_Release()
     {
-        playerContext.controlTarget.Actioff(3, GetInput());
+        commandBuffer.Release(3);
     }
 
     void OnChangeMember()
@@ -114,7 +118,7 @@ public class PlayerCtrler : MonoBehaviour
         cameraForward.Normalize();
         cameraRight.Normalize();
 
-        Vector2 inputVec = playerInput.actions["Move"].ReadValue<Vector2>();
+        Vector2 inputVec = moveAction.ReadValue<Vector2>();
 
         // 最終的な入力を取得
         Vector3 targetDir = (cameraForward * inputVec.y + cameraRight * inputVec.x).normalized;

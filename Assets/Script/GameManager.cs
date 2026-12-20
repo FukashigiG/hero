@@ -1,5 +1,7 @@
 ﻿using Cysharp.Threading.Tasks;
+using System;
 using System.Threading;
+using UniRx;
 using UnityEngine;
 
 /// <summary>
@@ -13,14 +15,37 @@ public class GameManager : MonoBehaviour
 
     CancellationToken token;
 
+    /// <summary>
+    /// 出現中のボス。出現前は null。
+    /// 味方の状況観測（BattleSituationObserver）がボスを知るために使う
+    /// </summary>
+    public IReadOnlyReactiveProperty<MobContext> Boss => boss;
+    ReactiveProperty<MobContext> boss = new ReactiveProperty<MobContext>();
+
+    /// <summary>
+    /// BossData.csv 上での出現させるボスの ID
+    /// </summary>
+    public int BossEnemyID => bossEnemyID;
+
+    /// <summary>
+    /// ゲームクリアしたときに1回だけ通知する。プレイログの記録（PlayLogSession）が記録を締めるために使う
+    /// </summary>
+    public IObservable<Unit> GameCleared => gameCleared;
+    Subject<Unit> gameCleared = new Subject<Unit>();
+
     private void Start()
     {
         token = this.GetCancellationTokenOnDestroy();
 
-        MobContext boss = SpawnBoss();
-        if (boss == null) return;
+        boss.AddTo(this);
+        gameCleared.AddTo(this);
 
-        WaitBossDefeatAsync(boss, token).Forget();
+        MobContext spawned = SpawnBoss();
+        if (spawned == null) return;
+
+        boss.Value = spawned;
+
+        WaitBossDefeatAsync(spawned, token).Forget();
     }
 
     MobContext SpawnBoss()
@@ -58,5 +83,7 @@ public class GameManager : MonoBehaviour
     void OnGameClear()
     {
         Debug.Log("ゲームクリア");
+
+        gameCleared.OnNext(Unit.Default);
     }
 }

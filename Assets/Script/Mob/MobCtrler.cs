@@ -24,11 +24,20 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
 
     // 再生中のアクションがあるかとは別
     bool actable = true;
-    // 派生クラス（AI）が「ノックバック中か」を判断できるように読み取りだけ公開する
-    protected bool isActable => actable;
+    // 派生クラス（AI）や状況の観測（BattleSituationObserver）が「ノックバック中か」を判断できるように読み取りだけ公開する
+    public bool isActable => actable;
 
     // 使用中のアクションを保持
     protected ActionBase currentAction = null;
+
+    // 状況の観測（BattleSituationObserver）が技の最中かを判断できるように読み取りだけ公開する
+    public bool isActing => currentAction != null;
+
+    /// <summary>
+    /// 使用中（チャージ中を含む）の技の actions インデックス。何も使っていなければ -1
+    /// </summary>
+    // monitoredTargetActionID は初期値 0 のまま残ることがあるため、実際に技を使っているときだけ返す
+    public int currentActionIndex => (isActing || isCharging) ? monitoredTargetActionID : -1;
 
     // 現在監視対象のアクション制御のID（actions のインデックス）
     int monitoredTargetActionID;
@@ -38,7 +47,8 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
     // 現在のチャージ量、割合
     float chargeValue = -1;
     // 現在チャージ中かのフラグ
-    bool isCharging => chargeValue >= 0;
+    // 状況の観測（BattleSituationObserver）が読めるように公開する
+    public bool isCharging => chargeValue >= 0;
 
     // ターゲット探索用
     Collider[] searchResults = new Collider[10]; // 最大10体まで取得できるバッファ（使い回すことでGCゼロ）
@@ -46,6 +56,14 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
 
     public IObservable<Unit> onAttackRelease => subject_OnAttackRelease;
     Subject<Unit> subject_OnAttackRelease = new();
+
+    /// <summary>
+    /// 技が実際に発動したときに、その技の actions インデックスを通知する。
+    /// チャージ技はチャージ開始ではなく、離して発動したときに通知する
+    /// </summary>
+    // ボタンを押してもクールタイム中などは何も起きないため、ログで「押した」と「出た」を区別するのに使う
+    public IObservable<int> onActionStarted => subject_OnActionStarted;
+    Subject<int> subject_OnActionStarted = new();
 
 
 
@@ -381,6 +399,9 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
         }
 
 
+        // Normal / Press は上で currentAction が入る。Charge はまだ発動していない（Actioff で通知する）
+        if (currentAction != null) subject_OnActionStarted.OnNext(id);
+
         // 最後に、監視対象の情報を保持
         monitoredTargetActionID = id;
 
@@ -438,6 +459,8 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
 
                 // アクションを実行したらチャージを終える
                 ChargeCancel();
+
+                subject_OnActionStarted.OnNext(inputID);
 
                 break;
 
