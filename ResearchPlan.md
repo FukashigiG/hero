@@ -53,7 +53,7 @@
 
 ### 段階1：AIを載せるための土台
 
-- [x] **入力元の interface**（`IMobCommandSource`。人間用 `PlayerCommandBuffer`、仮のAI `FollowCommandSource`）
+- [x] **入力元の interface**（`IMobCommandSource`。人間用 `PlayerCommandBuffer`、仮のAI `FollowCommandSource`。段階3で BT の `FollowLeaderNode` に統合して削除）
   - 「移動ベクトル＋ボタンの押す/離す」を出すものとして定義し、人間用とAI用を差し替えられるようにする
   - 人間のログとAIの出力を同じ形式にする（段階5の比較で必要になる）
 - [x] **状況を集めるクラス**（`BattleSituationObserver` → `BattleSituation`。予告範囲の判定は `WarningArea`）
@@ -77,9 +77,14 @@
 
 ### 段階3：BTの骨組み（「何をするか」を決める部分）
 
-- [ ] 最小限のBTを自作する（Selector / Sequence / Condition / Action）
-  - Unity の Behavior パッケージを使う場合は、追加の提案から行う
-- [ ] 典型的な振る舞いを組む：予告が来たら回避、ボスの隙に攻撃、離れたら追従
+- [x] 最小限のBTを自作する（Selector / Sequence / Condition / Action）
+  - パッケージは使わず自作に決定（段階4で末端を差し替えやすい・`MobCommand` だけを出す形にできる・ログに動いたノードを残せるため）
+  - 基盤は `Assets/Script/AI/BehaviorTree/`、味方用は `Assets/Script/AI/Ally/`（木の形は `AllyTreeBuilder`）
+  - 「いつ・どうやるか」は `IAllyBehaviorStyle` に分離。BTのみ = `RuleBasedBehaviorStyle`、段階4で統計モデル版を足す
+  - frames.csv に `bt_node` 列（動いた末端ノード名）を追加
+- [ ] 典型的な振る舞いを組む：予告が来たら回避、ボスの隙に攻撃、離れたら追従（実装済み・動作確認待ち）
+  - 優先度：回避 ＞ 大きく離れたら戻る ＞ 攻撃 ＞ 追従 ＞ 待機
+  - ボスの隙 = ボスが技を使っておらず予告も出ていない。技の役割は ActionClassData.csv の `AiRole` 列
 - [ ] この時点では「いつ・どうやるか」を固定値や単純なルールで仮置きし、段階4で学習モデルに置き換える
 - [ ] 仮置き版は定量評価の「BTのみ」条件として使うため、段階4のあとも切り替えて動かせるように残しておく
 

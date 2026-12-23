@@ -21,7 +21,7 @@ Analysis/.venv/Scripts/python Analysis/report.py
 | ファイル | 内容 |
 | --- | --- |
 | session.csv | 参加者 ID・熟練度・結果（Cleared / Aborted）・使った AI の種類など（1行） |
-| frames.csv | 味方全員の毎フレームの状態と入力。`source` 列が Human / AI |
+| frames.csv | 味方全員の毎フレームの状態と入力。`source` 列が Human / AI、`bt_node` 列が AI のときに動いた BT の末端ノード名 |
 | events.csv | 予告の発生・消滅、技の発動、被弾、回避、ノックバック、死亡、入力元の切り替え |
 
 ## 出力される指標

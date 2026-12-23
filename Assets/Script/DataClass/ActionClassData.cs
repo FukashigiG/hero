@@ -11,9 +11,11 @@ public class ActionClassData
     public bool KnockBack { get; private set; }
     // 発動中、自分がノックバックを受けなくなるか（ダメージは通常どおり受ける）
     public bool SuperArmor { get; private set; }
+    // 味方 AI がこの技を何に使うか
+    public ActionAiRole AiRole { get; private set; }
 
 
-    public ActionClassData(int _id, string _animID,int _combo, ActionUsageType _type, bool _chargeCancellable, ActionShapeType _shape, bool _knockBack, bool _superArmor)
+    public ActionClassData(int _id, string _animID,int _combo, ActionUsageType _type, bool _chargeCancellable, ActionShapeType _shape, bool _knockBack, bool _superArmor, ActionAiRole _aiRole)
     {
         ID = _id;
         animationID = _animID;
@@ -23,5 +25,6 @@ public class ActionClassData
         ShapeType = _shape;
         KnockBack = _knockBack;
         SuperArmor = _superArmor;
+        AiRole = _aiRole;
     }
 }

@@ -23,7 +23,8 @@ public static class FrameLogFormatter
     /// <param name="source">入力元（PlayLogSource の値）</param>
     /// <param name="situation">入力を反映する前の状況</param>
     /// <param name="command">このフレームの入力</param>
-    public static void Write(CsvLogWriter writer, int frame, int charaId, string source, BattleSituation situation, MobCommand command)
+    /// <param name="btNode">このフレームに動いた BT の末端ノード名。人間の操作なら空文字</param>
+    public static void Write(CsvLogWriter writer, int frame, int charaId, string source, BattleSituation situation, MobCommand command, string btNode)
     {
         writer.Add(situation.Time).Add(frame).Add(charaId).Add(source);
 
@@ -32,6 +33,7 @@ public static class FrameLogFormatter
         WriteActionSlots(writer, situation);
         WriteWarnings(writer, situation);
         WriteBoss(writer, situation);
+        writer.Add(btNode);
 
         writer.EndRow();
     }
@@ -119,6 +121,7 @@ public static class FrameLogFormatter
 
         header.Append(",in_warning,warning_count");
         header.Append(",has_boss,boss_x,boss_z,boss_fwd_x,boss_fwd_z,boss_hp,boss_action_id");
+        header.Append(",bt_node");
 
         return header.ToString();
     }
