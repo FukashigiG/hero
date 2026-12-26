@@ -27,19 +27,23 @@
 - 学習だけだと破綻や制御不能が起きやすい
 - 意図の決定をBT、実行の癖を学習に任せることで、両者の弱点を補える。研究としての主張もはっきりする
 
-## 現状（2026-11-30 時点）
+## 現状（2026-12-26 時点）
 
 ### 使えるもの
 
 - 味方・敵とも `MobCtrler.Action(id, dir)` / `Actioff` / `SetInputVector` という同じ口で動く。人間の操作とAIの判断を同じ形で扱える
 - 攻撃予告が `DamageWarningMessage`（`MessageBroker`）で流れており、AIが受け取る危険の情報として使える
+- 入力元の interface（`IMobCommandSource`）があり、人間（`PlayerCommandBuffer`）とAI（`BehaviorTreeCommandSource`）を同じ `MobCommand` 形式で差し替えられる（段階1）
+- AIが「いまの状況」をまとめて受け取る窓口（`BattleSituationObserver` → `BattleSituation`）がある（段階1）
+- 人間・AIどちらの操作も同じ形式で CSV に記録でき、Python で集計できる（段階2）
+- 操作していない味方はBTで動き、予告の回避・ボスの隙への攻撃・追従をする（段階3）
 
 ### 足りないもの
 
-- 操作していない味方は `PlayerCharaCtrler.Update` で追いかけるだけで、攻撃も回避もしない
-- 人間の操作を記録する仕組みがない（学習データが取れない）
-- AIが「いまの状況」をまとめて受け取る窓口がない
-- 「行動の入力元がプレイヤーかAIか」を切り替える interface が実際のコードにはまだない（`PlayerCtrler` が `controlTarget` を直接呼んでいる）
+- 実際のプレイログがまだ集まっていない（段階2）
+- 「いつ・どうやるか」は固定値のまま（`RuleBasedBehaviorStyle`）。学習モデル版がない（段階4）
+- BTのみ／ハイブリッドを切り替えて動かす仕組みがない（段階4で Style を追加するときに作る）
+- 主観評価で味方を別の人が操作する仕組みがない（段階5）
 
 ## 段階計画
 
@@ -58,7 +62,7 @@
   - 人間のログとAIの出力を同じ形式にする（段階5の比較で必要になる）
 - [x] **状況を集めるクラス**（`BattleSituationObserver` → `BattleSituation`。予告範囲の判定は `WarningArea`）
   - 自分・味方・ボスの相対位置、ボスの行動と攻撃予告、各技のクールタイム、HP を1つの構造にまとめる
-- [x] `PlayerCharaCtrler` の追従処理の切り出し（`FollowCommandSource` に移した）
+- [x] `PlayerCharaCtrler` の追従処理の切り出し（`FollowCommandSource` に移した。段階3で BT の `FollowLeaderNode` に統合して削除）
 
 注意点：`MobCtrler.Action` は引数 `dir` ではなく `currentDir` の向きで技を出す。AIから使うときは、ボス（`BossEnemyCtrler`）と同じく先に `UpdateRotate` で向きを変える必要がある。
 
@@ -82,11 +86,13 @@
   - 基盤は `Assets/Script/AI/BehaviorTree/`、味方用は `Assets/Script/AI/Ally/`（木の形は `AllyTreeBuilder`）
   - 「いつ・どうやるか」は `IAllyBehaviorStyle` に分離。BTのみ = `RuleBasedBehaviorStyle`、段階4で統計モデル版を足す
   - frames.csv に `bt_node` 列（動いた末端ノード名）を追加
-- [ ] 典型的な振る舞いを組む：予告が来たら回避、ボスの隙に攻撃、離れたら追従（実装済み・動作確認待ち）
+- [x] 典型的な振る舞いを組む：予告が来たら回避、ボスの隙に攻撃、離れたら追従
   - 優先度：回避 ＞ 大きく離れたら戻る ＞ 攻撃 ＞ 追従 ＞ 待機
   - ボスの隙 = ボスが技を使っておらず予告も出ていない。技の役割は ActionClassData.csv の `AiRole` 列
-- [ ] この時点では「いつ・どうやるか」を固定値や単純なルールで仮置きし、段階4で学習モデルに置き換える
+- [x] この時点では「いつ・どうやるか」を固定値や単純なルールで仮置きし、段階4で学習モデルに置き換える
+  - `RuleBasedBehaviorStyle`：反応の遅れ・ためらい・チャージ時間は固定値（`PlayerCharaCtrler` の Inspector で調整）、技は使えるもののうち威力が最大のものを選ぶ、移動のゆらぎなし
 - [ ] 仮置き版は定量評価の「BTのみ」条件として使うため、段階4のあとも切り替えて動かせるように残しておく
+  - Style を差し替えられる作りにはなっている。実際に条件を切り替える仕組みは段階4で統計モデル版を足すときに作る
 
 ### 段階4：学習モデルの作成とBTへの組み込み（手法 (a)）
 
