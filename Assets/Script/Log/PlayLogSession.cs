@@ -53,7 +53,13 @@ public class PlayLogSession : MonoBehaviour
     private string _sessionId;
     private string _startedAt;
     private float _startTime;
+    private float _lastFrameTime;
     private bool _isSessionActive;
+
+    // プレイを止めたときはキャラが先に破棄されて読めないことがあるため、開始時に控えておく
+    private string _partyCharaIds;
+    private int _firstControlledCharaId;
+    private string _aiType;
 
     private void Start()
     {
@@ -62,10 +68,16 @@ public class PlayLogSession : MonoBehaviour
         RunSessionAsync(destroyCancellationToken).Forget();
     }
 
+    private void Update()
+    {
+        // プレイを止めた後の OnDestroy では Time.time が 0 になるため、最後に動いていた時刻を覚えておく
+        _lastFrameTime = Time.time;
+    }
+
     private void OnDestroy()
     {
         // クリア前にプレイを止めた場合も、それまでのログは残す
-        EndSession(ResultAborted);
+        EndSession(ResultAborted, _lastFrameTime);
     }
 
     private async UniTaskVoid RunSessionAsync(CancellationToken token)
@@ -93,6 +105,7 @@ public class PlayLogSession : MonoBehaviour
         _sessionId = now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + "_" + _participantId;
         _startedAt = now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
         _startTime = Time.time;
+        CapturePartyInfo();
 
         _sessionDirectory = Path.Combine(GetOutputRoot(), _sessionId);
         Directory.CreateDirectory(_sessionDirectory);
@@ -107,7 +120,7 @@ public class PlayLogSession : MonoBehaviour
 
         _gameManager.GameCleared
             .Take(1)
-            .Subscribe(_ => EndSession(ResultCleared))
+            .Subscribe(_ => EndSession(ResultCleared, Time.time))
             .AddTo(this);
 
         _isSessionActive = true;
@@ -133,7 +146,7 @@ public class PlayLogSession : MonoBehaviour
         return true;
     }
 
-    private void EndSession(string result)
+    private void EndSession(string result, float endTime)
     {
         if (!_isSessionActive) return;
         _isSessionActive = false;
@@ -144,7 +157,7 @@ public class PlayLogSession : MonoBehaviour
             if (member != null) member.StopRecording();
         }
 
-        WriteSessionInfo(result);
+        WriteSessionInfo(result, endTime);
 
         _frames.Dispose();
         _events.Dispose();
@@ -152,18 +165,25 @@ public class PlayLogSession : MonoBehaviour
         Debug.Log($"PlayLogSession: 記録を終了しました（{result}）: {_sessionDirectory}");
     }
 
-    private void WriteSessionInfo(string result)
+    private void WriteSessionInfo(string result, float endTime)
     {
         using (var writer = new CsvLogWriter(Path.Combine(_sessionDirectory, SessionFileName), SessionHeader))
         {
             writer.Add(_sessionId).Add(_participantId).Add(_skillLevel).Add(_startedAt)
-                .Add(_startTime).Add(Time.time).Add(result)
+                .Add(_startTime).Add(endTime).Add(result)
                 .Add(_gameManager.BossEnemyID)
-                .Add(BuildPartyCharaIds())
-                .Add(FindFirstControlledCharaId())
-                .Add(FindAiType());
+                .Add(_partyCharaIds)
+                .Add(_firstControlledCharaId)
+                .Add(_aiType);
             writer.EndRow();
         }
+    }
+
+    private void CapturePartyInfo()
+    {
+        _partyCharaIds = BuildPartyCharaIds();
+        _firstControlledCharaId = FindFirstControlledCharaId();
+        _aiType = FindAiType();
     }
 
     // CSV の他のデータと同じく、複数の値はスラッシュ区切りで1列に入れる

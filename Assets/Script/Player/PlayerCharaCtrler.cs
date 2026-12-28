@@ -11,6 +11,9 @@ public class PlayerCharaCtrler : MobCtrler
     // 操作キャラからこの距離(m)以上離れたら、攻撃より優先して戻る（followDistance より大きくする）
     [SerializeField] float returnDistance = 12f;
 
+    // HP が低いとき、自分からこの距離(m)までの回復アイテムを拾いに行く
+    [SerializeField] float healSearchDistance = 15f;
+
     // BTのみ条件で「いつ・どうやるか」に使う固定値
     [SerializeField] RuleBasedStyleSettings ruleBasedStyle = new RuleBasedStyleSettings();
 
@@ -58,7 +61,7 @@ public class PlayerCharaCtrler : MobCtrler
     {
         var style = new RuleBasedBehaviorStyle(ruleBasedStyle);
         var brain = new AllyBrainContext(new AllySkillSet(actions), style, _context._navMeshAgent, GetLeaderTransform);
-        var root = AllyTreeBuilder.Build(followDistance, returnDistance);
+        var root = AllyTreeBuilder.Build(followDistance, returnDistance, healSearchDistance);
 
         return new BehaviorTreeCommandSource(situationObserver, brain, root);
     }

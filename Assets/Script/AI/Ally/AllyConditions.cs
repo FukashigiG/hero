@@ -31,6 +31,25 @@ public static class AllyConditions
     }
 
     /// <summary>
+    /// 回復アイテムを拾いに行くほど HP が減っているか
+    /// </summary>
+    public static bool IsHpLow(AllyBrainContext context)
+    {
+        BattleSituation situation = context.Situation;
+
+        return situation.Self.HpRate <= context.Style.GetHealSeekHpRate(situation);
+    }
+
+    /// <summary>
+    /// searchDistance 以内に、攻撃予告に重ならずに取れる回復アイテムがあるか。
+    /// 予告範囲内のものを含めると、近づいては回避する動きを繰り返してしまう
+    /// </summary>
+    public static bool HasHealItem(AllyBrainContext context, float searchDistance)
+    {
+        return context.Situation.TryGetNearestSafeHealItem(searchDistance, out _);
+    }
+
+    /// <summary>
     /// ボスに隙があるか。ボスが技を使っておらず、攻撃予告も出ていないときを隙とする
     /// </summary>
     public static bool IsBossOpen(AllyBrainContext context)

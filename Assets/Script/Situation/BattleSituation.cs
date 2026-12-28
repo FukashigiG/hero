@@ -11,6 +11,7 @@ public class BattleSituation
     private ActionSlotState[] _actionSlots = new ActionSlotState[0];
     private readonly List<MobState> _allies = new List<MobState>();
     private readonly List<WarningState> _warnings = new List<WarningState>();
+    private readonly List<Vector3> _healItems = new List<Vector3>();
 
     /// <summary>観測した時刻（Time.time）</summary>
     public float Time { get; private set; }
@@ -59,10 +60,56 @@ public class BattleSituation
     /// </summary>
     public bool IsSelfInAnyWarning()
     {
+        return IsInAnyWarning(Self.Position);
+    }
+
+    /// <summary>
+    /// 最も近い回復アイテムの位置を求める。1つも落ちていなければ false
+    /// </summary>
+    public bool TryGetNearestHealItem(out Vector3 position)
+    {
+        return TryFindNearestHealItem(float.PositiveInfinity, false, out position);
+    }
+
+    /// <summary>
+    /// 取りに行っても攻撃予告に重ならない回復アイテムのうち、最も近いものの位置を求める。無ければ false
+    /// </summary>
+    /// <param name="maxDistance">この水平距離までのアイテムを対象にする</param>
+    public bool TryGetNearestSafeHealItem(float maxDistance, out Vector3 position)
+    {
+        return TryFindNearestHealItem(maxDistance, true, out position);
+    }
+
+    private bool TryFindNearestHealItem(float maxDistance, bool excludesWarned, out Vector3 position)
+    {
+        position = default;
+        bool isFound = false;
+        float nearestDistance = maxDistance;
+
+        for (int i = 0; i < _healItems.Count; i++)
+        {
+            Vector3 offset = _healItems[i] - Self.Position;
+            offset.y = 0f;
+
+            float distance = offset.magnitude;
+            if (distance > nearestDistance) continue;
+            if (excludesWarned && IsInAnyWarning(_healItems[i])) continue;
+
+            position = _healItems[i];
+            nearestDistance = distance;
+            isFound = true;
+        }
+
+        return isFound;
+    }
+
+    // 自分の体がその位置にあるとき、いずれかの予告範囲に重なるか
+    private bool IsInAnyWarning(Vector3 position)
+    {
         // 毎フレーム呼ばれうるため、LINQ を使わずに回す
         for (int i = 0; i < _warnings.Count; i++)
         {
-            if (_warnings[i].Area.Contains(Self.Position, SelfRadius)) return true;
+            if (_warnings[i].Area.Contains(position, SelfRadius)) return true;
         }
 
         return false;
@@ -128,6 +175,16 @@ public class BattleSituation
     internal void AddWarning(WarningState warning)
     {
         _warnings.Add(warning);
+    }
+
+    internal void ClearHealItems()
+    {
+        _healItems.Clear();
+    }
+
+    internal void AddHealItem(Vector3 position)
+    {
+        _healItems.Add(position);
     }
 }
 

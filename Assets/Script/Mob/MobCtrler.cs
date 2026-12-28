@@ -327,7 +327,7 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
             case ActionUsageType.Normal:
 
                 // 指定の技のクールタイムが残ってるかつそれ以上コンボ不可ならリターン
-                if (!target_A.combable && target_A.cooltime > 0f)
+                if (!target_A.isReady)
                 {
                     return;
                 }
@@ -357,7 +357,7 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
             case ActionUsageType.Charge:
 
                 // 指定の技のクールタイムが残ってる(かつそれ以上コンボ不可)ならリターン
-                if (!target_A.combable && target_A.cooltime > 0f)
+                if (!target_A.isReady)
                 {
                     return;
                 }
@@ -370,8 +370,8 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
 
             case ActionUsageType.Press:
 
-                // 
-                if (target_A.cooltime > target_A.actionData.CoolTime * 0.7f)
+                // 使った分のクールタイムが十分に回復していないならリターン
+                if (!target_A.isReady)
                 {
                     return;
                 }
@@ -584,6 +584,18 @@ public class MobCtrler : MonoBehaviour, IAttackReleasable
         public bool onComboTime;
         // 2種の変数を合成した、現在コンボ可能かのプロパティ
         public bool combable => onComboTime && comboCount < actionData.ActClassInfo.Combo;
+
+        // Press の技は、残りクールタイムが最大値のこの割合以下なら使い始められる
+        const float PressReadyCooltimeRate = 0.7f;
+
+        /// <summary>
+        /// この技の待ちが明けていて使える状態か。
+        /// 他の技の最中やノックバック中など、キャラ側の都合で出せない場合は含まない
+        /// </summary>
+        // 技の発動判定とUIの表示がずれないように、両方からこれを使う
+        public bool isReady => actionData.ActClassInfo.UsageType == ActionUsageType.Press
+            ? cooltime <= actionData.CoolTime * PressReadyCooltimeRate
+            : combable || cooltime <= 0f;
 
         CancellationTokenSource cts = new CancellationTokenSource();
         CancellationToken token;

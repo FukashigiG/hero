@@ -31,11 +31,15 @@ def main():
     actions = metrics.prepare_actions(logs, master)
 
     reactions = metrics.reaction_times(logs, frames, actions)
+    punish = metrics.punish_latency(frames, actions)
     tables = {
         "reaction_times": reactions,
         "action_usage": metrics.action_usage(frames, actions),
         "action_by_situation": metrics.action_by_situation(frames, actions),
-        "punish_latency": metrics.punish_latency(frames, actions),
+        "action_by_hp": metrics.action_by_hp(frames, actions),
+        "hp_summary": metrics.hp_summary(frames, actions, reactions, punish),
+        "hp_boss_hp_summary": metrics.hp_boss_hp_summary(frames, actions, reactions, punish),
+        "punish_latency": punish,
         "movement_summary": metrics.movement_summary(frames),
         "performance_summary": metrics.performance_summary(logs, frames, reactions),
     }
@@ -49,7 +53,7 @@ def main():
                                   "Reaction time to warning (s)", args.out / "reaction_time_hist.png")
     plot_histogram_by_participant(frames[frames["alive"] == 1].dropna(subset=["boss_distance"]), "boss_distance",
                                   "Distance to boss (m)", args.out / "boss_distance_hist.png")
-    plot_histogram_by_participant(tables["punish_latency"].dropna(subset=["latency"]), "latency",
+    plot_histogram_by_participant(punish.dropna(subset=["latency"]), "latency",
                                   "Attack latency after boss action (s)", args.out / "punish_latency_hist.png")
 
     print(f"セッション数: {len(logs.sessions)}  出力先: {args.out}")

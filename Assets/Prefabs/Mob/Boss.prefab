@@ -2182,6 +2182,7 @@ MonoBehaviour:
   _approachTimeout: 5
   _penaltyPerUse: 3
   _penaltyRecoveryPerSecond: 1
+  _otherTargetChance: 0.3
 --- !u!143 &6860173651118858508
 CharacterController:
   m_ObjectHideFlags: 0
@@ -2201,12 +2202,12 @@ CharacterController:
   m_Enabled: 1
   serializedVersion: 3
   m_Height: 2.4
-  m_Radius: 0.75
+  m_Radius: 1.5
   m_SlopeLimit: 45
   m_StepOffset: 0.3
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 1.2, z: 0}
+  m_Center: {x: 0, y: 1.4, z: 0}
 --- !u!195 &3395875271198232273
 NavMeshAgent:
   m_ObjectHideFlags: 0

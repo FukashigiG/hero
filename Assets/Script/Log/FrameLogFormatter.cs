@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using UnityEngine;
 
 /// <summary>
 /// frames.csv の列の並びを決め、1フレーム分の状況と入力を1行に書く。
@@ -33,6 +34,7 @@ public static class FrameLogFormatter
         WriteActionSlots(writer, situation);
         WriteWarnings(writer, situation);
         WriteBoss(writer, situation);
+        WriteHealItem(writer, situation);
         writer.Add(btNode);
 
         writer.EndRow();
@@ -94,6 +96,21 @@ public static class FrameLogFormatter
             .Add(situation.BossActionId);
     }
 
+    // 「HP が何割で拾いに行くか」を人間のログから推定するため、AI が狙う条件（距離・予告）では絞らずに書く
+    private static void WriteHealItem(CsvLogWriter writer, BattleSituation situation)
+    {
+        bool hasItem = situation.TryGetNearestHealItem(out Vector3 position);
+        writer.Add(hasItem);
+
+        if (!hasItem)
+        {
+            writer.AddEmpty().AddEmpty();
+            return;
+        }
+
+        writer.Add(position.x).Add(position.z);
+    }
+
     // MobCommand はビットを公開していないため、技ごとの判定から作り直す（集計側でビットを解く）
     private static int ToMask(MobCommand command, bool pressed)
     {
@@ -121,6 +138,7 @@ public static class FrameLogFormatter
 
         header.Append(",in_warning,warning_count");
         header.Append(",has_boss,boss_x,boss_z,boss_fwd_x,boss_fwd_z,boss_hp,boss_action_id");
+        header.Append(",has_heal_item,heal_item_x,heal_item_z");
         header.Append(",bt_node");
 
         return header.ToString();
