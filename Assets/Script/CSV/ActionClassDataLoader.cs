@@ -26,6 +26,13 @@ public static class ActionClassDataLoader
         {"Circle", ActionShapeType.Circle}
     };
 
+    private static readonly Dictionary<string, ActionAiRole> D_AiRole = new()
+    {
+        {"None", ActionAiRole.None},
+        {"Evade", ActionAiRole.Evade},
+        {"Attack", ActionAiRole.Attack}
+    };
+
     public static Dictionary<int, ActionClassData> Load(string csvTxt)
     {
         var result = new Dictionary<int, ActionClassData>();
@@ -37,7 +44,7 @@ public static class ActionClassDataLoader
         {
             string[] values = lines[i].Split(',');
 
-            if (values.Length < 9) continue; // 列数が足りない場合はスキップ
+            if (values.Length < 10) continue; // 列数が足りない場合はスキップ
 
             int id = int.Parse(values[1]);
 
@@ -50,7 +57,8 @@ public static class ActionClassDataLoader
                 _chargeCancellable: D_ChargeCancellable[values[5]],
                 _shape: D_ShapeType[values[6]],
                 _knockBack: D_ChargeCancellable[values[7]],
-                _superArmor: D_ChargeCancellable[values[8]]
+                _superArmor: D_ChargeCancellable[values[8]],
+                _aiRole: D_AiRole[values[9]]
 
             );
 

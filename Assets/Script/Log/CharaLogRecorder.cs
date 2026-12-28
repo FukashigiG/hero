@@ -41,7 +41,8 @@ public class CharaLogRecorder : IDisposable
     /// <param name="situation">そのフレームの状況</param>
     /// <param name="command">そのフレームの入力</param>
     /// <param name="isHumanControlled">人間が操作しているか</param>
-    public void RecordFrame(BattleSituation situation, MobCommand command, bool isHumanControlled)
+    /// <param name="btNode">このフレームに動いた BT の末端ノード名。人間の操作なら空文字</param>
+    public void RecordFrame(BattleSituation situation, MobCommand command, bool isHumanControlled, string btNode)
     {
         string source = PlayLogSource.Of(isHumanControlled);
 
@@ -52,7 +53,7 @@ public class CharaLogRecorder : IDisposable
             WriteSimpleEvent(PlayLogEventType.ControlChanged);
         }
 
-        FrameLogFormatter.Write(_frames, Time.frameCount, _charaId, _source, situation, command);
+        FrameLogFormatter.Write(_frames, Time.frameCount, _charaId, _source, situation, command, btNode);
     }
 
     public void Dispose()

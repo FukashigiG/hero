@@ -45,6 +45,9 @@ public class BattleSituation
     /// <summary>ボスの状態</summary>
     public MobState Boss { get; private set; }
 
+    /// <summary>ボスの体の半径。技が届くか（中心からの距離で測る）の判定に使う</summary>
+    public float BossRadius { get; private set; }
+
     /// <summary>ボスが使用中の技の ID（BossActionData.csv）。使っていなければ -1</summary>
     public int BossActionId { get; private set; } = -1;
 
@@ -101,10 +104,11 @@ public class BattleSituation
         _allies.Add(ally);
     }
 
-    internal void SetBoss(MobState boss, int actionId)
+    internal void SetBoss(MobState boss, float radius, int actionId)
     {
         HasBoss = true;
         Boss = boss;
+        BossRadius = radius;
         BossActionId = actionId;
     }
 
@@ -112,6 +116,7 @@ public class BattleSituation
     {
         HasBoss = false;
         Boss = default;
+        BossRadius = 0f;
         BossActionId = -1;
     }
 

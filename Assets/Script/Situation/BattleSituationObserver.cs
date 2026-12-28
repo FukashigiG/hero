@@ -131,7 +131,7 @@ public class BattleSituationObserver : IDisposable
             return;
         }
 
-        _situation.SetBoss(ToMobState(boss), GetUsingActionId(boss._mobCtrler));
+        _situation.SetBoss(ToMobState(boss), GetRadius(boss), GetUsingActionId(boss._mobCtrler));
     }
 
     private void CaptureWarnings()
@@ -173,6 +173,13 @@ public class BattleSituationObserver : IDisposable
         float hpRate = status.maxHP > 0 ? (float)status.HP.Value / status.maxHP : 0f;
 
         return new MobState(mob.transform.position, mob._body.forward, hpRate, status.isAlive);
+    }
+
+    // CharacterController を持たないキャラは、体の大きさを 0 として扱う
+    private static float GetRadius(MobContext mob)
+    {
+        CharacterController controller = mob._characterController;
+        return controller != null ? controller.radius : 0f;
     }
 
     private static int GetUsingActionId(MobCtrler ctrler)

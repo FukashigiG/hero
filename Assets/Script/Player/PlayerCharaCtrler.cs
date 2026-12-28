@@ -8,6 +8,12 @@ public class PlayerCharaCtrler : MobCtrler
     // 操作キャラにくっつきすぎないよう、この距離(m)以上離れたときだけ追いかける
     [SerializeField] float followDistance = 4f;
 
+    // 操作キャラからこの距離(m)以上離れたら、攻撃より優先して戻る（followDistance より大きくする）
+    [SerializeField] float returnDistance = 12f;
+
+    // BTのみ条件で「いつ・どうやるか」に使う固定値
+    [SerializeField] RuleBasedStyleSettings ruleBasedStyle = new RuleBasedStyleSettings();
+
     /// <summary>
     /// CharaData.csv 上でのこのキャラの ID
     /// </summary>
@@ -15,8 +21,8 @@ public class PlayerCharaCtrler : MobCtrler
 
     PlayerContext player;
 
-    // 操作されていないときに使う入力元（ResearchPlan.md 段階3で BT に差し替える）
-    IMobCommandSource aiCommandSource;
+    // 操作されていないときに使う入力元
+    BehaviorTreeCommandSource aiCommandSource;
 
     // 今このキャラを動かしている入力元（人間か AI か）
     IMobCommandSource commandSource;
@@ -32,9 +38,9 @@ public class PlayerCharaCtrler : MobCtrler
     public bool IsControlledByHuman => commandSource != aiCommandSource;
 
     /// <summary>
-    /// 操作されていないときに使う AI の種類（入力元の型名）。ログにどの AI で記録したかを残すために使う
+    /// 操作されていないときに使う AI の種類。ログにどの AI で記録したかを残すために使う
     /// </summary>
-    public string AiSourceName => aiCommandSource != null ? aiCommandSource.GetType().Name : string.Empty;
+    public string AiSourceName => aiCommandSource != null ? aiCommandSource.Name : string.Empty;
 
     public override void Initialize(MobContext _context)
     {
@@ -42,16 +48,26 @@ public class PlayerCharaCtrler : MobCtrler
 
         player = PlayerContext.Instance;
 
-        aiCommandSource = new FollowCommandSource(transform, _context._navMeshAgent, GetLeaderTransform, followDistance);
-        commandSource = aiCommandSource;
-
         situationObserver = new BattleSituationObserver(_context, player.partyMembers, player.boss);
+
+        aiCommandSource = CreateAiCommandSource(_context);
+        commandSource = aiCommandSource;
+    }
+
+    BehaviorTreeCommandSource CreateAiCommandSource(MobContext _context)
+    {
+        var style = new RuleBasedBehaviorStyle(ruleBasedStyle);
+        var brain = new AllyBrainContext(new AllySkillSet(actions), style, _context._navMeshAgent, GetLeaderTransform);
+        var root = AllyTreeBuilder.Build(followDistance, returnDistance);
+
+        return new BehaviorTreeCommandSource(situationObserver, brain, root);
     }
 
     private void OnDestroy()
     {
         StopRecording();
 
+        if (aiCommandSource != null) aiCommandSource.Dispose();
         if (situationObserver != null) situationObserver.Dispose();
     }
 
@@ -100,7 +116,7 @@ public class PlayerCharaCtrler : MobCtrler
         MobCommand command = commandSource.ReadCommand();
 
         // 入力を反映する前の状況と組にして残す（「この状況でこう入力した」の形にするため）
-        if (logRecorder != null) logRecorder.RecordFrame(situationObserver.Capture(), command, IsControlledByHuman);
+        if (logRecorder != null) logRecorder.RecordFrame(situationObserver.Capture(), command, IsControlledByHuman, GetActiveBtNodeName());
 
         ApplyCommand(command);
 
@@ -128,6 +144,12 @@ public class PlayerCharaCtrler : MobCtrler
         SetInputVector(command.Move);
     }
 
+    // 人間が操作しているフレームでは BT は動いていないため空にする
+    string GetActiveBtNodeName()
+    {
+        return IsControlledByHuman ? string.Empty : aiCommandSource.ActiveNodeName;
+    }
+
     Transform GetLeaderTransform()
     {
         PlayerCharaCtrler leader = player.controlTarget;
@@ -143,6 +165,9 @@ public class PlayerCharaCtrler : MobCtrler
     public void BeControled(IMobCommandSource playerCommandSource)
     {
         commandSource = playerCommandSource;
+
+        // AI が途中まで進めていた行動を、次に AI に戻ったときに引きずらないようにする
+        if (aiCommandSource != null) aiCommandSource.ResetState();
 
         context._navMeshAgent.enabled = false;
     }
