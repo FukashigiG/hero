@@ -1,6 +1,6 @@
 ﻿ClassName,ID,AnimationID,Combo,UsageType,ChargeCancellable,Shape,KnockBack,SuperArmor,AiRole
 Act_Rolling,0,Act_Rolling,1,Normal,TRUE,None,FALSE,FALSE,Evade
-Act_Attack_Normal,1,Act_Attack_,3,Normal,FALSE,Box,TRUE,FALSE,Attack
+Act_Attack_Normal,1,Act_Attack_,3,Normal,FALSE,Box,FALSE,FALSE,Attack
 Act_Attack_Around,2,Act_Attack_Around,1,Normal,FALSE,Circle,TRUE,FALSE,Attack
 Act_Attack_Dash,3,Act_Attack_Dash,1,Normal,FALSE,Circle,TRUE,FALSE,Attack
 Act_Attack_Charge,4,Act_Attack_Charge,1,Charge,FALSE,Circle,TRUE,FALSE,Attack
