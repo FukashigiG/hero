@@ -16,7 +16,11 @@ public class RuleBasedStyleSettings
     [SerializeField, Tooltip("チャージ技を溜める時間（秒）。1秒で最大チャージになる")]
     private float _chargeDuration = 1f;
 
+    [SerializeField, Range(0f, 1f), Tooltip("HP の割合がこの値以下になったら回復アイテムを拾いに行く")]
+    private float _healSeekHpRate = 0.5f;
+
     public float EvadeReactionDelay => _evadeReactionDelay;
     public float AttackHesitation => _attackHesitation;
     public float ChargeDuration => _chargeDuration;
+    public float HealSeekHpRate => _healSeekHpRate;
 }

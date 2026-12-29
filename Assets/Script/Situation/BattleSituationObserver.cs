@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// あるキャラから見た戦闘の状況（BattleSituation）を集める。
-/// 攻撃予告はメッセージでしか届かないため、出ている間だけここで覚えておく
+/// 攻撃予告と回復アイテムの出現はメッセージでしか届かないため、出ている間だけここで覚えておく
 /// </summary>
 public class BattleSituationObserver : IDisposable
 {
@@ -15,6 +15,7 @@ public class BattleSituationObserver : IDisposable
 
     private readonly BattleSituation _situation = new BattleSituation();
     private readonly List<ActiveWarning> _activeWarnings = new List<ActiveWarning>();
+    private readonly List<Transform> _healItems = new List<Transform>();
     private readonly CompositeDisposable _disposables = new CompositeDisposable();
     private readonly Subject<WarningState> _warningStarted = new Subject<WarningState>();
     private readonly Subject<int> _warningEnded = new Subject<int>();
@@ -39,6 +40,10 @@ public class BattleSituationObserver : IDisposable
 
         MessageBroker.Default.Receive<DamageWarningMessage>()
             .Subscribe(OnWarningPublished)
+            .AddTo(_disposables);
+
+        MessageBroker.Default.Receive<HealItemSpawnedMessage>()
+            .Subscribe(message => _healItems.Add(message.Item))
             .AddTo(_disposables);
     }
 
@@ -68,6 +73,7 @@ public class BattleSituationObserver : IDisposable
         CaptureAllies();
         CaptureBoss();
         CaptureWarnings();
+        CaptureHealItems();
 
         return _situation;
     }
@@ -141,6 +147,24 @@ public class BattleSituationObserver : IDisposable
         foreach (var warning in _activeWarnings)
         {
             _situation.AddWarning(new WarningState(warning.Id, warning.Area, Time.time - warning.PublishedTime));
+        }
+    }
+
+    private void CaptureHealItems()
+    {
+        _situation.ClearHealItems();
+
+        // 途中で要素を除くため後ろから回す
+        for (int i = _healItems.Count - 1; i >= 0; i--)
+        {
+            // 取られたアイテムは破棄されて Unity の null 判定で null になる
+            if (_healItems[i] == null)
+            {
+                _healItems.RemoveAt(i);
+                continue;
+            }
+
+            _situation.AddHealItem(_healItems[i].position);
         }
     }
 

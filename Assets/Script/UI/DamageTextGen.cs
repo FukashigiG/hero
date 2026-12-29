@@ -39,7 +39,14 @@ public class DamageTextGen : MonoBehaviour
 
         DamageText txt = Instantiate(txtPrefab, _canvas);
 
-        txt.Initialize(damageAmount, screenPos);
+        if (damagedMob.isPlayerSide)
+        {
+            txt.Initialize(damageAmount, screenPos);
+        }
+        else
+        {
+            txt.InitializeEnemyDamage(damageAmount, screenPos);
+        }
     }
 
     void GenerateMissTxt(MobContext damagedMob)

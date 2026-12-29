@@ -53,6 +53,11 @@ public class RuleBasedBehaviorStyle : IAllyBehaviorStyle
         return _settings.ChargeDuration;
     }
 
+    public float GetHealSeekHpRate(BattleSituation situation)
+    {
+        return _settings.HealSeekHpRate;
+    }
+
     // BT が決めた方向へそのまま動く（ゆらぎを入れない）
     public Vector3 ApplyMoveStyle(Vector3 desiredMove, BattleSituation situation)
     {

@@ -31,6 +31,12 @@ public interface IAllyBehaviorStyle
     float GetChargeDuration(BattleSituation situation, int slot);
 
     /// <summary>
+    /// HP の割合（0～1）がこの値以下になったら回復アイテムを拾いに行く。
+    /// 毎フレーム呼ばれるため、値を抽選する場合は行動が細かく切り替わらないよう、実装側でしばらく同じ値を返すこと
+    /// </summary>
+    float GetHealSeekHpRate(BattleSituation situation);
+
+    /// <summary>
     /// BT が決めた移動方向に、移動の癖（ゆらぎ・停止など）を加える。毎フレーム呼ばれる
     /// </summary>
     /// <param name="desiredMove">BT が決めた移動方向（止まるときはゼロ）</param>

@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// ボスの行動制御。
-/// 技の選出 → (射程外なら)射程内まで接近 → 実行 → 技の終了（アニメーション終了・ノックバック等）を待つ → 少し待つ、を繰り返す
+/// 狙う相手の選出 → 技の選出 → (射程外なら)射程内まで接近 → 実行 → 技の終了（アニメーション終了・ノックバック等）を待つ → 少し待つ、を繰り返す
 /// </summary>
 public class BossEnemyCtrler : MobCtrler
 {
@@ -26,13 +26,19 @@ public class BossEnemyCtrler : MobCtrler
     [Tooltip("1秒あたりに回復するペナルティ(m)")]
     [SerializeField] private float _penaltyRecoveryPerSecond = 1f;
 
+    [Tooltip("一番近い味方以外を狙う確率。0 なら常に一番近い味方を狙う")]
+    [Range(0f, 1f)]
+    [SerializeField] private float _otherTargetChance = 0.3f;
+
     private BossActionSelector _selector;
+    private BossTargetSelector _targetSelector;
 
     public override void Initialize(MobContext _context)
     {
         base.Initialize(_context);
 
         _selector = new BossActionSelector(actions, _penaltyPerUse, _penaltyRecoveryPerSecond);
+        _targetSelector = new BossTargetSelector(PlayerContext.Instance.partyMembers, _otherTargetChance);
 
         ActionLoopAsync(destroyCancellationToken).Forget();
     }
@@ -72,12 +78,18 @@ public class BossEnemyCtrler : MobCtrler
         }
     }
 
-    // 技を選び、射程外なら接近してから実行する。
+    // 狙う相手と技を選び、射程外なら接近してから実行する。
     // 実行できなかった場合（ターゲットがいない、全技クールタイム中、接近失敗、行動不能など）は false
     private async UniTask<bool> TryExecuteNextActionAsync(CancellationToken token)
     {
-        MobContext target = context.targetEnemy;
+        // 最初の相手は MobCtrler の探索が見つける。味方が近づくまで戦闘を始めないよう、それまでは選ばない
+        if (context.targetEnemy == null) return false;
+
+        MobContext target = _targetSelector.Select(transform.position);
         if (target == null) return false;
+
+        // 技の向きは targetEnemy から決まるため、選んだ相手に差し替えておく
+        context.targetEnemy = target;
 
         int index = _selector.Select(GetHorizontalVectorTo(target).magnitude);
         if (index == BossActionSelector.NoAction) return false;
@@ -101,7 +113,7 @@ public class BossEnemyCtrler : MobCtrler
     }
 
     // ターゲットとの水平距離が stopDistance 以下になるまで近づく。
-    // 届いたら true。ターゲットの消失・変更、死亡、ノックバック、時間切れの場合は false
+    // 届いたら true。ターゲットの消失・変更・死亡、自身の死亡、ノックバック、時間切れの場合は false
     private async UniTask<bool> ApproachAsync(MobContext target, float stopDistance, CancellationToken token)
     {
         float elapsed = 0f;
@@ -111,6 +123,9 @@ public class BossEnemyCtrler : MobCtrler
             while (true)
             {
                 if (!IsCurrentTarget(target) || !context._status.isAlive) return false;
+
+                // 倒れた相手を攻撃しないよう中断し、狙う相手から選び直す
+                if (!target._status.isAlive) return false;
 
                 // 接近中にノックバックされた場合、そのまま技の実行（旋回）へ進まないよう中断する
                 if (!isActable) return false;
