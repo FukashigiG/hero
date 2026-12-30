@@ -1,0 +1,3 @@
+﻿time,frame,chara_id,type,source,warning_id,in_area,shape,origin_x,origin_z,dir_x,dir_z,reach,width,action_index,action_id,amount
+0.02,2,101,ControlChanged,Human,,,,,,,,,,,,
+0.02,2,102,ControlChanged,AI,,,,,,,,,,,,

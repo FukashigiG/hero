@@ -1,0 +1,3 @@
+﻿time,frame,chara_id,source,x,z,fwd_x,fwd_z,hp,alive,actable,acting,charging,action_index,move_x,move_z,pressed,released,cd0,combo0,cd1,combo1,cd2,combo2,cd3,combo3,in_warning,warning_count,has_boss,boss_x,boss_z,boss_fwd_x,boss_fwd_z,boss_hp,boss_action_id,has_heal_item,heal_item_x,heal_item_z,bt_node
+0.02,2,101,Human,0,0.0138,0,1,1,1,1,0,0,-1,-0.3825,0.9239,0,0,0,0,0,0,0,0,0,0,0,0,1,1,5,0,1,1,-1,0,,,
+0.02,2,102,AI,1.8014,0.1381,-0.1626,0.9867,1,1,1,0,0,-1,-0.1626,0.9867,0,0,0,0,0,0,0,0,0,0,0,0,1,1,5,0,1,1,-1,0,,,Attack

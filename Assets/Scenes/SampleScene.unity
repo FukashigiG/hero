@@ -5849,8 +5849,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayLogSession
   _isRecording: 1
-  _participantId: nayuta
-  _skillLevel: 3
+  _participantId: P05
+  _skillLevel: 1
   _outputFolderName: PlayLogs
   _flushIntervalSeconds: 5
   _playerContext: {fileID: 475815778}

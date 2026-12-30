@@ -1,0 +1,2 @@
+﻿session_id,participant_id,skill_level,started_at,start_time,end_time,result,boss_id,party_chara_ids,first_controlled_chara_id,ai_type
+20261228_171015_P01,P01,4,2026-12-28T17:10:15,0.02,106.0989,Cleared,201,101/102,101,BehaviorTree_RuleBased
