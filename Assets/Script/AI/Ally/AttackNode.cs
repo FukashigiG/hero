@@ -8,6 +8,8 @@ public class AttackNode : AllyActionNode
 {
     private enum Phase
     {
+        // 使う技を選ぶ。Style が待つと決めた間はここに留まる
+        Choose,
         Approach,
         Hesitate,
 
@@ -46,17 +48,15 @@ public class AttackNode : AllyActionNode
             return;
         }
 
-        _slot = context.Style.ChooseAttackSlot(situation, context.Skills);
-        _chargeDuration = IsChargeSlot(context) ? context.Style.GetChargeDuration(situation, _slot) : 0f;
-        _phase = Phase.Approach;
+        _slot = AllySkillSet.NoSlot;
+        _phase = Phase.Choose;
     }
 
     protected override NodeStatus TickAction(AllyBrainContext context)
     {
-        if (_slot == AllySkillSet.NoSlot) return NodeStatus.Failure;
-
         switch (_phase)
         {
+            case Phase.Choose: return Choose(context);
             case Phase.Approach: return Approach(context);
             case Phase.Hesitate: return Hesitate(context);
             case Phase.Aim: return Aim(context);
@@ -73,9 +73,25 @@ public class AttackNode : AllyActionNode
 
         // 予告から逃げるために打ち切られたときは離さない。離すとその場でチャージ攻撃が出てしまうため、
         // 押しっぱなしのまま回避技（チャージを中断できる）に任せる。それ以外の打ち切りでは離して撃ち切る
-        if (context.Situation.IsSelfInAnyWarning()) return;
+        if (AllyConditions.IntendsToEvade(context)) return;
 
         context.Writer.Release(_slot);
+    }
+
+    private NodeStatus Choose(AllyBrainContext context)
+    {
+        BattleSituation situation = context.Situation;
+
+        _slot = context.Style.ChooseAttackSlot(situation, context.Skills);
+        if (_slot == AllySkillSet.NoSlot)
+        {
+            context.SetMove(Vector3.zero);
+            return NodeStatus.Running;
+        }
+
+        _chargeDuration = IsChargeSlot(context) ? context.Style.GetChargeDuration(situation, _slot) : 0f;
+        _phase = Phase.Approach;
+        return Approach(context);
     }
 
     private NodeStatus Approach(AllyBrainContext context)
@@ -112,7 +128,7 @@ public class AttackNode : AllyActionNode
         BattleSituation situation = context.Situation;
         Vector3 toBoss = AllyBrainContext.HorizontalOffset(situation.Self.Position, situation.Boss.Position);
 
-        context.SetMove(toBoss.normalized);
+        context.SetExactMove(toBoss.normalized);
         _phase = Phase.Press;
         return NodeStatus.Running;
     }

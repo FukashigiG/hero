@@ -1,7 +1,8 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// 攻撃予告の範囲から逃げる。回避技が使えれば範囲の外へ向いてから使い、使えなければ走って逃げる。
+/// 攻撃予告の範囲から逃げる。避け方（EvadePlan）が回避技なら、範囲の外へ向いてから使う。
+/// 歩いて避けるとき・回避技が使えないときは走って逃げる。
 /// 範囲から出たかどうかは前提条件（ConditionNode）が毎フレーム見るため、このノード自体は終わらず Running を返し続ける
 /// </summary>
 public class EvadeNode : AllyActionNode
@@ -31,60 +32,65 @@ public class EvadeNode : AllyActionNode
 
     protected override NodeStatus TickAction(AllyBrainContext context)
     {
-        Vector3 escapeDirection = FindEscapeDirection(context.Situation);
+        // 前提条件（HasReactedToDanger）と同じ予告を対象にする
+        if (!AllyConditions.TryGetReactedDanger(context, out WarningState danger, out EvadePlan plan)) return NodeStatus.Failure;
+
+        BattleSituation situation = context.Situation;
+        Vector3 escapeDirection = danger.Area.GetEscapeDirection(situation.Self.Position, situation.SelfRadius);
+        bool usesRoll = plan.Method == EvadeMethod.Roll;
 
         switch (_phase)
         {
             case Phase.Aimed:
-                PressEvade(context, escapeDirection);
+                PressEvade(context, escapeDirection, usesRoll);
                 break;
 
             case Phase.Evading:
-                WaitEvade(context, escapeDirection);
+                WaitEvade(context, escapeDirection, usesRoll);
                 break;
 
             default:
-                Decide(context, escapeDirection);
+                Decide(context, escapeDirection, usesRoll);
                 break;
         }
 
         return NodeStatus.Running;
     }
 
-    private void Decide(AllyBrainContext context, Vector3 escapeDirection)
+    private void Decide(AllyBrainContext context, Vector3 escapeDirection, bool usesRoll)
     {
-        // 回避技が使えるときも使えないときも、まず逃げる方向へ動く（使えるときは向きを合わせることになる）
-        context.SetMove(escapeDirection);
+        // 回避技を使うときも使わないときも、まず逃げる方向へ動く（使うときは向きを合わせることになる）
+        context.SetExactMove(escapeDirection);
 
-        if (CanEvade(context)) _phase = Phase.Aimed;
+        if (usesRoll && CanEvade(context)) _phase = Phase.Aimed;
     }
 
-    private void PressEvade(AllyBrainContext context, Vector3 escapeDirection)
+    private void PressEvade(AllyBrainContext context, Vector3 escapeDirection, bool usesRoll)
     {
-        // 向きを合わせている間に状況が変わり、使えなくなっていたら走って逃げる
-        if (!CanEvade(context))
+        // 向きを合わせている間に状況が変わり、使えなくなった・歩いて避ける予告に移ったなら走って逃げる
+        if (!usesRoll || !CanEvade(context))
         {
-            Decide(context, escapeDirection);
+            Decide(context, escapeDirection, usesRoll);
             return;
         }
 
         context.Writer.Tap(context.Skills.EvadeSlot);
-        context.SetMove(escapeDirection);
+        context.SetExactMove(escapeDirection);
         _phase = Phase.Evading;
     }
 
-    private void WaitEvade(AllyBrainContext context, Vector3 escapeDirection)
+    private void WaitEvade(AllyBrainContext context, Vector3 escapeDirection, bool usesRoll)
     {
         // 技が出ている間は移動入力が無視されるが、終わった瞬間に走り出せるよう出し続ける
         if (context.Situation.IsSelfActing)
         {
-            context.SetMove(escapeDirection);
+            context.SetExactMove(escapeDirection);
             return;
         }
 
         // 回避し終えた、または押した技が出なかった。まだ範囲内にいるのでもう一度決め直す
         _phase = Phase.Decide;
-        Decide(context, escapeDirection);
+        Decide(context, escapeDirection, usesRoll);
     }
 
     private static bool CanEvade(AllyBrainContext context)
@@ -94,21 +100,5 @@ public class EvadeNode : AllyActionNode
         return situation.IsSelfActable
             && !situation.IsSelfActing
             && context.Skills.IsReady(context.Skills.EvadeSlot, situation);
-    }
-
-    // 重なっている予告のうち最初のものから逃げる。複数重なったときの最適な方向までは求めない（仮組みのため）
-    private static Vector3 FindEscapeDirection(BattleSituation situation)
-    {
-        var warnings = situation.Warnings;
-        for (int i = 0; i < warnings.Count; i++)
-        {
-            WarningArea area = warnings[i].Area;
-            if (area.Contains(situation.Self.Position, situation.SelfRadius))
-            {
-                return area.GetEscapeDirection(situation.Self.Position, situation.SelfRadius);
-            }
-        }
-
-        return Vector3.zero;
     }
 }

@@ -22,8 +22,8 @@ public class AllyBrainContext
     /// <summary>「いつ・どうやるか」の問い合わせ先</summary>
     public IAllyBehaviorStyle Style { get; }
 
-    /// <summary>予告ごとの回避の遅れ</summary>
-    public ReactionDelayCache ReactionDelays { get; }
+    /// <summary>予告ごとの避け方</summary>
+    public EvadePlanCache EvadePlans { get; }
 
     /// <summary>経路探索に使う</summary>
     public NavMeshAgent Agent { get; }
@@ -41,7 +41,7 @@ public class AllyBrainContext
         Style = style;
         Agent = agent;
         _getLeader = getLeader;
-        ReactionDelays = new ReactionDelayCache(style);
+        EvadePlans = new EvadePlanCache(style);
     }
 
     /// <summary>
@@ -68,6 +68,15 @@ public class AllyBrainContext
     public void SetMove(Vector3 desiredMove)
     {
         Writer.SetMove(Style.ApplyMoveStyle(desiredMove, Situation));
+    }
+
+    /// <summary>
+    /// 移動方向を、Style の移動の癖を通さずに決める。
+    /// 技は向いている方向へ出るため、技の向きを合わせるときと回避するときに使う
+    /// </summary>
+    public void SetExactMove(Vector3 move)
+    {
+        Writer.SetMove(move);
     }
 
     /// <summary>

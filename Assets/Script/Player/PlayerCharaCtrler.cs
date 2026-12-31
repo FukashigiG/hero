@@ -14,6 +14,17 @@ public class PlayerCharaCtrler : MobCtrler
     // HP が低いとき、自分からこの距離(m)までの回復アイテムを拾いに行く
     [SerializeField] float healSearchDistance = 15f;
 
+    // 操作されていないときの「いつ・どうやるか」の決め方（比較条件）
+    [SerializeField] AllyStyleType styleType = AllyStyleType.RuleBased;
+
+    // ハイブリッド条件で使う癖の読み込み元
+    [SerializeField] PersonaDataReader personaDataReader;
+
+    // ハイブリッド条件で使う癖（PersonaData.csv のID）。RandomPersonaID なら試合ごとにランダムに選ぶ
+    [SerializeField] int personaID = RandomPersonaID;
+
+    const int RandomPersonaID = 0;
+
     // BTのみ条件で「いつ・どうやるか」に使う固定値
     [SerializeField] RuleBasedStyleSettings ruleBasedStyle = new RuleBasedStyleSettings();
 
@@ -59,11 +70,46 @@ public class PlayerCharaCtrler : MobCtrler
 
     BehaviorTreeCommandSource CreateAiCommandSource(MobContext _context)
     {
-        var style = new RuleBasedBehaviorStyle(ruleBasedStyle);
+        IAllyBehaviorStyle style = CreateStyle();
         var brain = new AllyBrainContext(new AllySkillSet(actions), style, _context._navMeshAgent, GetLeaderTransform);
         var root = AllyTreeBuilder.Build(followDistance, returnDistance, healSearchDistance);
 
         return new BehaviorTreeCommandSource(situationObserver, brain, root);
+    }
+
+    IAllyBehaviorStyle CreateStyle()
+    {
+        var ruleBased = new RuleBasedBehaviorStyle(ruleBasedStyle);
+        if (styleType == AllyStyleType.RuleBased) return ruleBased;
+
+        // System.Random の既定のシードは時刻から決まり、同時に初期化される味方どうしで同じになりうるため、Unity の乱数から作る
+        var random = new System.Random(Random.Range(int.MinValue, int.MaxValue));
+
+        PersonaProfile persona = ChoosePersona(random);
+        if (persona == null)
+        {
+            Debug.LogError($"PlayerCharaCtrler: {gameObject.name} の癖（ID: {personaID}）が見つからないため、BTのみで動かします", this);
+            return ruleBased;
+        }
+
+        return new StatisticalBehaviorStyle(persona, ruleBased, random);
+    }
+
+    // 見つからなければ null
+    PersonaProfile ChoosePersona(System.Random random)
+    {
+        if (personaDataReader == null) return null;
+
+        var personas = personaDataReader.Personas;
+        if (personas.Count == 0) return null;
+        if (personaID == RandomPersonaID) return personas[random.Next(personas.Count)];
+
+        for (int i = 0; i < personas.Count; i++)
+        {
+            if (personas[i].Id == personaID) return personas[i];
+        }
+
+        return null;
     }
 
     private void OnDestroy()

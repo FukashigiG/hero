@@ -12,9 +12,20 @@ public static class AllyConditions
     }
 
     /// <summary>
-    /// 重なっている予告のどれかについて、出てから反応の遅れ以上の時間がたったか
+    /// 重なっている予告のどれかについて、避け始める時刻になったか
     /// </summary>
     public static bool HasReactedToDanger(AllyBrainContext context)
+    {
+        return TryGetReactedDanger(context, out _, out _);
+    }
+
+    /// <summary>
+    /// 重なっている予告のうち、避け始める時刻になったものを1つ取り出す。無ければ false。
+    /// 複数あるときは最初のものを返す（重なったときの最適な避け方までは求めない）
+    /// </summary>
+    /// <param name="danger">避ける予告</param>
+    /// <param name="plan">その予告の避け方</param>
+    public static bool TryGetReactedDanger(AllyBrainContext context, out WarningState danger, out EvadePlan plan)
     {
         BattleSituation situation = context.Situation;
         var warnings = situation.Warnings;
@@ -24,7 +35,31 @@ public static class AllyConditions
             WarningState warning = warnings[i];
             if (!warning.Area.Contains(situation.Self.Position, situation.SelfRadius)) continue;
 
-            if (warning.Elapsed >= context.ReactionDelays.Get(situation, warning)) return true;
+            EvadePlan warningPlan = context.EvadePlans.Get(situation, warning);
+            if (!warningPlan.HasStarted(warning.Elapsed)) continue;
+
+            danger = warning;
+            plan = warningPlan;
+            return true;
+        }
+
+        danger = default;
+        plan = default;
+        return false;
+    }
+
+    /// <summary>
+    /// 重なっている予告のどれかを、これから避けるつもりか（まだ避け始めていないものも含む）
+    /// </summary>
+    public static bool IntendsToEvade(AllyBrainContext context)
+    {
+        BattleSituation situation = context.Situation;
+        var warnings = situation.Warnings;
+
+        for (int i = 0; i < warnings.Count; i++)
+        {
+            if (!warnings[i].Area.Contains(situation.Self.Position, situation.SelfRadius)) continue;
+            if (context.EvadePlans.Get(situation, warnings[i]).Method != EvadeMethod.None) return true;
         }
 
         return false;
@@ -50,16 +85,15 @@ public static class AllyConditions
     }
 
     /// <summary>
-    /// ボスに隙があるか。ボスが技を使っておらず、攻撃予告も出ていないときを隙とする
+    /// 生きているボスがいて、いま攻撃してよいか。いつ攻めるかは比較条件ごとに変えるため Style に任せる
     /// </summary>
-    public static bool IsBossOpen(AllyBrainContext context)
+    public static bool IsAttackTiming(AllyBrainContext context)
     {
         BattleSituation situation = context.Situation;
 
         return situation.HasBoss
             && situation.Boss.IsAlive
-            && situation.BossActionId < 0
-            && situation.Warnings.Count == 0;
+            && context.Style.AllowsAttack(situation);
     }
 
     /// <summary>

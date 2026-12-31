@@ -26,7 +26,7 @@ public class BehaviorTreeCommandSource : IMobCommandSource, IDisposable
         Name = NamePrefix + context.Style.Name;
 
         observer.WarningEnded
-            .Subscribe(context.ReactionDelays.Forget)
+            .Subscribe(context.EvadePlans.Forget)
             .AddTo(_disposables);
     }
 
@@ -55,7 +55,7 @@ public class BehaviorTreeCommandSource : IMobCommandSource, IDisposable
     {
         _root.Abort(_context);
         _context.Writer.Clear();
-        _context.ReactionDelays.Clear();
+        _context.EvadePlans.Clear();
     }
 
     public void Dispose()

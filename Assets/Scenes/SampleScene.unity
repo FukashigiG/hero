@@ -1436,6 +1436,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 689590824}
   m_CullTransparentMesh: 1
+--- !u!1 &712181894
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712181896}
+  - component: {fileID: 712181895}
+  m_Layer: 0
+  m_Name: PersonaDataReader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &712181895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712181894}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62d0cd1ca6310674a8fb41382ec511df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonaDataReader
+  _personaDataCsv: {fileID: 4900000, guid: 88d90b9fb3a200f4686fbbfb0e6dec2b, type: 3}
+  _bossActionDataCsv: {fileID: 4900000, guid: e48b46958c7e00a4f8a821e2d0285b9f, type: 3}
+  _attackChoiceDataCsv: {fileID: 0}
+  _timingDataCsv: {fileID: 4900000, guid: aaef7ba1c19040848bb063d535a3638e, type: 3}
+--- !u!4 &712181896
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712181894}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &739025093 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6163103014656218948, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
@@ -5783,6 +5831,18 @@ PrefabInstance:
       propertyPath: charaID
       value: 102
       objectReference: {fileID: 0}
+    - target: {fileID: 7012029483264086158, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
+      propertyPath: personaID
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7012029483264086158, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
+      propertyPath: styleType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7012029483264086158, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
+      propertyPath: personaDataReader
+      value: 
+      objectReference: {fileID: 712181895}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5849,9 +5909,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayLogSession
   _isRecording: 1
-  _participantId: P06
-  _skillLevel: 2
-  _outputFolderName: PlayLogs
+  _participantId: test0101
+  _skillLevel: 3
+  _outputFolderName: PlayLogs_Test
   _flushIntervalSeconds: 5
   _playerContext: {fileID: 475815778}
   _gameManager: {fileID: 2015328856}
@@ -6726,6 +6786,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7012029483264086158, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
+      propertyPath: styleType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7012029483264086158, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
+      propertyPath: personaDataReader
+      value: 
+      objectReference: {fileID: 712181895}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6750,3 +6818,4 @@ SceneRoots:
   - {fileID: 779348315}
   - {fileID: 1271904494}
   - {fileID: 2010736311}
+  - {fileID: 712181896}

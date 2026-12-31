@@ -16,9 +16,16 @@ public class RuleBasedBehaviorStyle : IAllyBehaviorStyle
 
     public string Name => "RuleBased";
 
-    public float GetEvadeReactionDelay(BattleSituation situation, WarningState warning)
+    // 必ず回避技で、決まった遅れで避ける
+    public EvadePlan PlanEvade(BattleSituation situation, WarningState warning)
     {
-        return _settings.EvadeReactionDelay;
+        return new EvadePlan(EvadeMethod.Roll, _settings.EvadeReactionDelay);
+    }
+
+    // ボスに隙があるとき（技を使っておらず、攻撃予告も出ていないとき）だけ攻撃する
+    public bool AllowsAttack(BattleSituation situation)
+    {
+        return situation.BossActionId < 0 && situation.Warnings.Count == 0;
     }
 
     // 使える技のうち威力が最も高いものを選ぶ。ゆらぎの無い「最適な選び方」にしておき、学習版との違いを見やすくする

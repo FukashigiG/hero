@@ -37,7 +37,7 @@ public static class AllyTreeBuilder
                 new FollowLeaderNode("ReturnToLeader", followDistance)),
 
             new AllySequence("Attack",
-                new AllyCondition("IsBossOpen", AllyConditions.IsBossOpen),
+                new AllyCondition("IsAttackTiming", AllyConditions.IsAttackTiming),
                 new AllyCondition("CanAttack", AllyConditions.CanAttack),
                 new AttackNode("Attack")),
 

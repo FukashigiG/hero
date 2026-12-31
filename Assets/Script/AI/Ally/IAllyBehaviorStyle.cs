@@ -11,12 +11,19 @@ public interface IAllyBehaviorStyle
     string Name { get; }
 
     /// <summary>
-    /// 攻撃予告が出てから回避を始めるまでの遅れ（秒）。予告1つにつき1回だけ呼ばれる
+    /// 攻撃予告をどう避けるか（避けないことも含む）と、避け始めるまでの遅れを決める。
+    /// 自分が予告の範囲に入ったとき、予告1つにつき1回だけ呼ばれる
     /// </summary>
-    float GetEvadeReactionDelay(BattleSituation situation, WarningState warning);
+    EvadePlan PlanEvade(BattleSituation situation, WarningState warning);
 
     /// <summary>
-    /// 使う攻撃技のインデックスを選ぶ。使える技が無ければ AllySkillSet.NoSlot
+    /// 生きているボスに対して、いま攻撃してよいと判断するか（隙を待つか、ボスの技の最中でも攻めるか）。
+    /// 毎フレーム呼ばれ、false になると攻撃を途中で打ち切るため、抽選する場合は実装側でしばらく同じ結果を返すこと
+    /// </summary>
+    bool AllowsAttack(BattleSituation situation);
+
+    /// <summary>
+    /// 使う攻撃技のインデックスを選ぶ。いまは出さずに待つなら AllySkillSet.NoSlot を返す（次のフレームにまた聞かれる）
     /// </summary>
     int ChooseAttackSlot(BattleSituation situation, AllySkillSet skills);
 
@@ -37,7 +44,8 @@ public interface IAllyBehaviorStyle
     float GetHealSeekHpRate(BattleSituation situation);
 
     /// <summary>
-    /// BT が決めた移動方向に、移動の癖（ゆらぎ・停止など）を加える。毎フレーム呼ばれる
+    /// BT が決めた移動方向に、移動の癖（ゆらぎ・停止など）を加える。毎フレーム呼ばれる。
+    /// 技の向きを合わせるときと回避するときは、向きがずれると困るため呼ばれない
     /// </summary>
     /// <param name="desiredMove">BT が決めた移動方向（止まるときはゼロ）</param>
     Vector3 ApplyMoveStyle(Vector3 desiredMove, BattleSituation situation);

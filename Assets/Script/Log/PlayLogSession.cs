@@ -1,5 +1,6 @@
 ﻿using Cysharp.Threading.Tasks;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -183,7 +184,7 @@ public class PlayLogSession : MonoBehaviour
     {
         _partyCharaIds = BuildPartyCharaIds();
         _firstControlledCharaId = FindFirstControlledCharaId();
-        _aiType = FindAiType();
+        _aiType = BuildAiType();
     }
 
     // CSV の他のデータと同じく、複数の値はスラッシュ区切りで1列に入れる
@@ -211,15 +212,20 @@ public class PlayLogSession : MonoBehaviour
         return members[0].CharaID;
     }
 
-    // どの AI で記録したか（段階5の比較条件）を手入力に頼らず残すため、実際に使った入力元の型名を書く
-    private string FindAiType()
+    // どの AI で記録したか（段階5の比較条件）を手入力に頼らず残すため、実際に使った入力元の名前を書く。
+    // 癖は味方ごとに選ばれるため、違うときは party_chara_ids と同じ順に並べる。すべて同じなら1つだけ書く
+    private string BuildAiType()
     {
+        var names = new List<string>();
+
         foreach (var member in _playerContext.partyMembers)
         {
-            if (member != null) return member.AiSourceName;
+            if (member != null) names.Add(member.AiSourceName);
         }
 
-        return string.Empty;
+        if (names.Count == 0) return string.Empty;
+
+        return names.TrueForAll(name => name == names[0]) ? names[0] : string.Join("/", names);
     }
 
     private string GetOutputRoot()

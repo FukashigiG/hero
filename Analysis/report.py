@@ -30,12 +30,21 @@ def main():
     frames = metrics.prepare_frames(logs)
     actions = metrics.prepare_actions(logs, master)
 
+    weights = metrics.participant_weights(frames)
     reactions = metrics.reaction_times(logs, frames, actions)
     punish = metrics.punish_latency(frames, actions)
+    charges = metrics.charge_times(frames, actions)
+    pickups = metrics.heal_pickups(frames)
     tables = {
+        "participant_weights": weights,
         "reaction_times": reactions,
+        "evade_timing_summary": metrics.evade_timing_summary(reactions, weights),
         "action_usage": metrics.action_usage(frames, actions),
         "action_by_situation": metrics.action_by_situation(frames, actions),
+        "action_by_situation_pooled": metrics.action_by_situation_pooled(frames, actions, weights),
+        "charge_times": charges,
+        "heal_pickups": pickups,
+        "heal_seek_by_hp": metrics.heal_seek_by_hp(frames, pickups, weights),
         "action_by_hp": metrics.action_by_hp(frames, actions),
         "hp_summary": metrics.hp_summary(frames, actions, reactions, punish),
         "hp_boss_hp_summary": metrics.hp_boss_hp_summary(frames, actions, reactions, punish),
@@ -55,6 +64,11 @@ def main():
                                   "Distance to boss (m)", args.out / "boss_distance_hist.png")
     plot_histogram_by_participant(punish.dropna(subset=["latency"]), "latency",
                                   "Attack latency after boss action (s)", args.out / "punish_latency_hist.png")
+    plot_histogram_by_participant(reactions.dropna(subset=["evade_remaining"]), "evade_remaining",
+                                  "Time left before attack when evading (s)", args.out / "evade_remaining_hist.png")
+    if not charges.empty:
+        plot_histogram_by_participant(charges[charges["outcome"] == "fired"], "charge_seconds",
+                                      "Charge duration (s)", args.out / "charge_time_hist.png")
 
     print(f"セッション数: {len(logs.sessions)}  出力先: {args.out}")
 
