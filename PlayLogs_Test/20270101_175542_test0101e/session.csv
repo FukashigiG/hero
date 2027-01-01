@@ -1,0 +1,2 @@
+﻿session_id,participant_id,skill_level,started_at,start_time,end_time,result,boss_id,party_chara_ids,first_controlled_chara_id,ai_type
+20270101_175542_test0101e,test0101e,3,2027-01-01T17:55:42,0.02,115.321,Aborted,201,101/102,101,BehaviorTree_Statistical_P06/BehaviorTree_Statistical_P01

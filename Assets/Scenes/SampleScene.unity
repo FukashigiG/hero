@@ -1467,7 +1467,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PersonaDataReader
   _personaDataCsv: {fileID: 4900000, guid: 88d90b9fb3a200f4686fbbfb0e6dec2b, type: 3}
   _bossActionDataCsv: {fileID: 4900000, guid: e48b46958c7e00a4f8a821e2d0285b9f, type: 3}
-  _attackChoiceDataCsv: {fileID: 0}
+  _attackChoiceDataCsv: {fileID: 4900000, guid: dd3633228f2942e4a82e680c438c0bb4, type: 3}
   _timingDataCsv: {fileID: 4900000, guid: aaef7ba1c19040848bb063d535a3638e, type: 3}
 --- !u!4 &712181896
 Transform:
@@ -5833,7 +5833,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7012029483264086158, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
       propertyPath: personaID
-      value: 1
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 7012029483264086158, guid: b037e9999d9d8dc45bf6aa8184faf4fd, type: 3}
       propertyPath: styleType
@@ -5909,7 +5909,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayLogSession
   _isRecording: 1
-  _participantId: test0101
+  _participantId: test0101f
   _skillLevel: 3
   _outputFolderName: PlayLogs_Test
   _flushIntervalSeconds: 5

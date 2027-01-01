@@ -23,9 +23,20 @@ public class RuleBasedBehaviorStyle : IAllyBehaviorStyle
     }
 
     // ボスに隙があるとき（技を使っておらず、攻撃予告も出ていないとき）だけ攻撃する
-    public bool AllowsAttack(BattleSituation situation)
+    public bool AllowsAttack(BattleSituation situation, AllySkillSet skills)
     {
         return situation.BossActionId < 0 && situation.Warnings.Count == 0;
+    }
+
+    // 間合いを取らず、攻撃しない間は操作キャラを追いかける
+    public bool KeepsDistance(BattleSituation situation)
+    {
+        return false;
+    }
+
+    public Vector3 GetKeepDistanceMove(BattleSituation situation, float maxDistance = float.PositiveInfinity)
+    {
+        return Vector3.zero;
     }
 
     // 使える技のうち威力が最も高いものを選ぶ。ゆらぎの無い「最適な選び方」にしておき、学習版との違いを見やすくする

@@ -16,6 +16,9 @@ public class AllySkillSet
     /// <summary>回避に使う技のインデックス。無ければ NoSlot</summary>
     public int EvadeSlot { get; } = NoSlot;
 
+    /// <summary>主力の攻撃（連続攻撃できる技）のインデックス。無ければ NoSlot</summary>
+    public int MainAttackSlot { get; } = NoSlot;
+
     /// <summary>攻撃に使う技のインデックス</summary>
     public IReadOnlyList<int> AttackSlots => _attackSlots;
 
@@ -38,6 +41,7 @@ public class AllySkillSet
 
                 case ActionAiRole.Attack:
                     _attackSlots.Add(i);
+                    if (MainAttackSlot == NoSlot && data.ActClassInfo.Combo > 1) MainAttackSlot = i;
                     break;
             }
         }

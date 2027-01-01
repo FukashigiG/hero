@@ -11,8 +11,23 @@ public enum PersonaTimingKind
     /// <summary>予告が出てから歩いて避け始めるまで（秒）</summary>
     EvadeWalk,
 
-    /// <summary>攻撃できる状態になってから攻撃するまで（秒）</summary>
+    /// <summary>主力の攻撃（連続攻撃できる技）がすぐ使える状態になってから、攻撃するまで（秒）</summary>
     AttackHesitation,
+
+    /// <summary>連続攻撃の続き（2段目以降）を出せる状態になってから、攻撃するまで（秒）。受付時間より長ければ、続きを出さない</summary>
+    ComboHesitation,
+
+    /// <summary>主力の攻撃がクールタイム中になってから、別の技で攻撃するまで（秒）。クールタイムより長ければ、明けるのを待つ</summary>
+    CooldownHesitation,
+
+    /// <summary>AttackHesitation の、ボスの技の最中に攻撃すると決めたときのもの（秒）</summary>
+    AttackHesitationActing,
+
+    /// <summary>ComboHesitation の、ボスの技の最中に攻撃すると決めたときのもの（秒）</summary>
+    ComboHesitationActing,
+
+    /// <summary>CooldownHesitation の、ボスの技の最中に攻撃すると決めたときのもの（秒）</summary>
+    CooldownHesitationActing,
 
     /// <summary>チャージ技を溜める時間（秒）</summary>
     Charge,
@@ -24,7 +39,13 @@ public enum PersonaTimingKind
     MoveRun,
 
     /// <summary>止まり続ける時間（秒）</summary>
-    MoveStop
+    MoveStop,
+
+    /// <summary>ボスが技を使っていない間の、ボスとの距離（m）</summary>
+    KeepDistanceOpen,
+
+    /// <summary>ボスが技を使っている間の、ボスとの距離（m）</summary>
+    KeepDistanceActing
 }
 
 /// <summary>
@@ -68,8 +89,8 @@ public class PersonaProfile
     private const int AnyBossAction = 0;
 
     private readonly Dictionary<int, PersonaBossActionRates> _bossActionRates = new Dictionary<int, PersonaBossActionRates>();
-    private readonly Dictionary<(AttackDistanceBand, bool, int), float> _attackShares =
-        new Dictionary<(AttackDistanceBand, bool, int), float>();
+    private readonly Dictionary<(AttackDistanceBand, bool, bool, int), float> _attackShares =
+        new Dictionary<(AttackDistanceBand, bool, bool, int), float>();
     private readonly Dictionary<(PersonaTimingKind, int), QuantileCurve> _timings =
         new Dictionary<(PersonaTimingKind, int), QuantileCurve>();
 
@@ -84,12 +105,20 @@ public class PersonaProfile
     /// <summary>ボスから遠く離れたとき（Far）に、近づく前にそこから攻撃する割合（0～1）</summary>
     public float FarAttackRate { get; }
 
-    public PersonaProfile(int id, string name, int skillLevel, float farAttackRate)
+    /// <summary>攻撃が届かない所にいて、ボスに隙があるとき、1秒あたりに攻めに行く回数</summary>
+    public float EngagePerSecond { get; }
+
+    /// <summary>連続攻撃の続き（2段目以降）を出せるときに攻撃するなら、別の技に変えずに続きを出す割合（0～1）</summary>
+    public float ComboRate { get; }
+
+    public PersonaProfile(int id, string name, int skillLevel, float farAttackRate, float engagePerSecond, float comboRate)
     {
         Id = id;
         Name = name;
         SkillLevel = skillLevel;
         FarAttackRate = farAttackRate;
+        EngagePerSecond = engagePerSecond;
+        ComboRate = comboRate;
     }
 
     /// <summary>
@@ -104,9 +133,10 @@ public class PersonaProfile
     /// その状況で出した攻撃のうち、技 actionId が占める割合（0～1）。データに無い技は 0
     /// </summary>
     /// <param name="isBossActing">ボスが技を使っているか</param>
-    public float GetAttackShare(AttackDistanceBand band, bool isBossActing, int actionId)
+    /// <param name="isMainReady">主力の攻撃（連続攻撃できる技）のクールタイムが明けているか</param>
+    public float GetAttackShare(AttackDistanceBand band, bool isBossActing, bool isMainReady, int actionId)
     {
-        return _attackShares.TryGetValue((band, isBossActing, actionId), out float share) ? share : 0f;
+        return _attackShares.TryGetValue((band, isBossActing, isMainReady, actionId), out float share) ? share : 0f;
     }
 
     /// <summary>
@@ -130,9 +160,9 @@ public class PersonaProfile
         _bossActionRates[bossActionId] = rates;
     }
 
-    internal void SetAttackShare(AttackDistanceBand band, bool isBossActing, int actionId, float share)
+    internal void SetAttackShare(AttackDistanceBand band, bool isBossActing, bool isMainReady, int actionId, float share)
     {
-        _attackShares[(band, isBossActing, actionId)] = share;
+        _attackShares[(band, isBossActing, isMainReady, actionId)] = share;
     }
 
     internal void SetTiming(PersonaTimingKind kind, int bossActionId, QuantileCurve curve)

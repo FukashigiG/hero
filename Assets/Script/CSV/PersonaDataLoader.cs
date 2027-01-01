@@ -8,9 +8,9 @@ using UnityEngine;
 /// </summary>
 public static class PersonaDataLoader
 {
-    private const int PersonaColumnCount = 4;
+    private const int PersonaColumnCount = 6;
     private const int BossActionColumnCount = 7;
-    private const int AttackChoiceColumnCount = 6;
+    private const int AttackChoiceColumnCount = 7;
 
     // PersonaTimingData.csv の分位点（P0～P100）が始まる列
     private const int FirstQuantileColumn = 4;
@@ -36,7 +36,9 @@ public static class PersonaDataLoader
     {
         foreach (string[] values in ReadRows(personaCsv, PersonaColumnCount))
         {
-            var persona = new PersonaProfile(ParseInt(values[0]), values[1], ParseInt(values[2]), ParseFloat(values[3]));
+            var persona = new PersonaProfile(
+                ParseInt(values[0]), values[1], ParseInt(values[2]),
+                ParseFloat(values[3]), ParseFloat(values[4]), ParseFloat(values[5]));
             personas.Add(persona);
             byId[persona.Id] = persona;
         }
@@ -67,7 +69,8 @@ public static class PersonaDataLoader
             }
 
             bool isBossActing = ParseInt(values[2]) != 0;
-            persona.SetAttackShare(band, isBossActing, ParseInt(values[3]), ParseFloat(values[4]));
+            bool isMainReady = ParseInt(values[3]) != 0;
+            persona.SetAttackShare(band, isBossActing, isMainReady, ParseInt(values[4]), ParseFloat(values[5]));
         }
     }
 

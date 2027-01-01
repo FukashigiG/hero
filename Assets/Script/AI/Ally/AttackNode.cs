@@ -85,7 +85,7 @@ public class AttackNode : AllyActionNode
         _slot = context.Style.ChooseAttackSlot(situation, context.Skills);
         if (_slot == AllySkillSet.NoSlot)
         {
-            context.SetMove(Vector3.zero);
+            context.SetMove(context.Style.GetKeepDistanceMove(situation));
             return NodeStatus.Running;
         }
 
@@ -98,9 +98,8 @@ public class AttackNode : AllyActionNode
     {
         BattleSituation situation = context.Situation;
         Vector3 toBoss = AllyBrainContext.HorizontalOffset(situation.Self.Position, situation.Boss.Position);
-        float range = context.Skills.GetEffectiveReach(_slot, _chargeDuration) + situation.BossRadius;
 
-        if (toBoss.magnitude > range)
+        if (toBoss.magnitude > GetAttackRange(context))
         {
             context.SetMove(toBoss.normalized);
             return NodeStatus.Running;
@@ -115,7 +114,7 @@ public class AttackNode : AllyActionNode
     {
         if (context.Situation.Time < _hesitateEndTime)
         {
-            context.SetMove(Vector3.zero);
+            context.SetMove(context.Style.GetKeepDistanceMove(context.Situation, GetAttackRange(context)));
             return NodeStatus.Running;
         }
 
@@ -186,6 +185,12 @@ public class AttackNode : AllyActionNode
     private NodeStatus WaitEnd(AllyBrainContext context)
     {
         return context.Situation.IsSelfActing ? NodeStatus.Running : NodeStatus.Success;
+    }
+
+    // 選んだ技が届く距離（ボスとの中心どうし）
+    private float GetAttackRange(AllyBrainContext context)
+    {
+        return context.Skills.GetEffectiveReach(_slot, _chargeDuration) + context.Situation.BossRadius;
     }
 
     private bool IsChargeSlot(AllyBrainContext context)

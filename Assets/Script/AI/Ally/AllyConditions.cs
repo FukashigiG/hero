@@ -1,8 +1,14 @@
-﻿/// <summary>
+﻿using UnityEngine;
+
+/// <summary>
 /// 味方 AI の BT で使う前提条件。ConditionNode に渡して使う
 /// </summary>
 public static class AllyConditions
 {
+    // 予告に入りそうかを調べる、進む先までの距離（m）。
+    // 1フレームに進む距離（速さ約7m/秒、30fps で約0.23m）より長くし、調べる前に入ってしまわないようにする
+    private const float EntryLookAhead = 0.3f;
+
     /// <summary>
     /// 自分の体が攻撃予告の範囲に重なっているか
     /// </summary>
@@ -66,6 +72,30 @@ public static class AllyConditions
     }
 
     /// <summary>
+    /// いまは範囲の外にいて、move の方向へ進むと、避け始めている予告に入るか。
+    /// 避けないと決めた予告と、まだ気付いていない（避け始める時刻になっていない）予告には入ってよい
+    /// </summary>
+    public static bool WouldEnterAvoidedWarning(AllyBrainContext context, Vector3 move)
+    {
+        if (move == Vector3.zero) return false;
+
+        BattleSituation situation = context.Situation;
+        Vector3 position = situation.Self.Position;
+        Vector3 nextPosition = position + move.normalized * EntryLookAhead;
+        var warnings = situation.Warnings;
+
+        for (int i = 0; i < warnings.Count; i++)
+        {
+            WarningState warning = warnings[i];
+            if (warning.Area.Contains(position, situation.SelfRadius)) continue;
+            if (!warning.Area.Contains(nextPosition, situation.SelfRadius)) continue;
+            if (context.EvadePlans.Get(situation, warning).HasStarted(warning.Elapsed)) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// 回復アイテムを拾いに行くほど HP が減っているか
     /// </summary>
     public static bool IsHpLow(AllyBrainContext context)
@@ -93,7 +123,7 @@ public static class AllyConditions
 
         return situation.HasBoss
             && situation.Boss.IsAlive
-            && context.Style.AllowsAttack(situation);
+            && context.Style.AllowsAttack(situation, context.Skills);
     }
 
     /// <summary>
@@ -107,6 +137,18 @@ public static class AllyConditions
         if (situation.IsSelfCharging) return true;
 
         return context.Skills.HasReadyAttack(situation);
+    }
+
+    /// <summary>
+    /// 生きているボスがいて、間合いを取るか。取るかどうかは比較条件ごとに変えるため Style に任せる
+    /// </summary>
+    public static bool KeepsDistance(AllyBrainContext context)
+    {
+        BattleSituation situation = context.Situation;
+
+        return situation.HasBoss
+            && situation.Boss.IsAlive
+            && context.Style.KeepsDistance(situation);
     }
 
     /// <summary>

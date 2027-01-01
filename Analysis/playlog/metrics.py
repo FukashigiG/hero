@@ -45,17 +45,32 @@ BOSS_RADIUS = 1.5
 # 近くでは「攻撃するために止まった」ものが混ざり、移動の癖と区別できないため
 MOVE_RHYTHM_MIN_DISTANCE = 2.5
 
+# ボスとの距離を、自由に動けた時間のこの秒数ごとに1件として数える。
+# 距離は急に変わらないため、毎フレームを1件と数えると、短い観察でもデータが多いように見えてしまう
+KEEP_DISTANCE_INTERVAL = 2.0
+
+# 移動の向きとボスの向きの差の余弦がこの値より大きければ、ボスへ近づいているとみなす（差が 60 度未満）
+TOWARD_BOSS_COS = 0.5
+
 # 全参加者をまとめた行の participant_id
 ALL_PARTICIPANTS = "ALL"
 
 KEY = ["session_id", "chara_id"]
+
+# 連続攻撃の続きを出せる技が無いことを表す combo_index
+NO_COMBO = -1
+
+# 攻撃の場面。主力の攻撃（連続攻撃できる技）が、すぐ使えるか・続きを出せるか・クールタイム中か。
+# 場面によって、攻撃するまでの時間も選ぶ技も大きく違う
+MAIN_READY, MAIN_COMBO, MAIN_COOLDOWN = "ready", "combo", "cooldown"
 
 
 # ---------------------------------------------------------------- 共通の前処理
 
 
 def prepare_frames(logs: PlayLogs) -> pd.DataFrame:
-    """frames に、前フレームからの経過時間（dt）・ボスとの距離・距離の区分・自分とボスの HP の区分・参加者 ID を足す"""
+    """frames に、前フレームからの経過時間（dt）・ボスとの距離・距離の区分・自分とボスの HP の区分・
+    連続攻撃の続き（2段目以降）を出せる技のボタン（combo_index、無ければ NO_COMBO）・参加者 ID を足す"""
     frames = logs.frames.sort_values(KEY + ["frame"]).copy()
 
     frames["dt"] = frames.groupby(KEY)["time"].diff().fillna(0.0)
@@ -68,6 +83,10 @@ def prepare_frames(logs: PlayLogs) -> pd.DataFrame:
     frames["boss_acting"] = frames["boss_action_id"].fillna(-1) != -1
     frames["moving"] = (frames["move_x"] != 0) | (frames["move_z"] != 0)
 
+    frames["combo_index"] = NO_COMBO
+    for column in frames.filter(regex=r"^combo\d+$").columns:
+        frames.loc[frames[column] == 1, "combo_index"] = int(column.removeprefix("combo"))
+
     return _with_participant(frames, logs)
 
 
@@ -75,7 +94,7 @@ def prepare_actions(logs: PlayLogs, master: pd.DataFrame) -> pd.DataFrame:
     """発動した技のイベントに、技の名前と回避行動かどうかを付ける"""
     actions = logs.events[logs.events["type"] == "ActionStarted"].copy()
     actions["action_id"] = actions["action_id"].astype(int)
-    actions = actions.merge(master[["action_id", "action_name", "UsageType", "is_evasive"]], on="action_id", how="left")
+    actions = actions.merge(master[["action_id", "action_name", "UsageType", "Combo", "is_evasive"]], on="action_id", how="left")
 
     return _with_participant(actions, logs)
 
@@ -472,22 +491,48 @@ def punish_latency(frames: pd.DataFrame, actions: pd.DataFrame) -> pd.DataFrame:
 
 
 def attack_hesitations(frames: pd.DataFrame, actions: pd.DataFrame, master: pd.DataFrame) -> pd.DataFrame:
-    """攻撃できる状態になってから、攻撃を始めるまでの時間（コンボの2段目以降も1回と数える）。
+    """攻撃できる状態になってから、攻撃を始めるまでの時間。
+
+    attack_state: 攻撃の場面（attack_states）。場面が変わったところでも区切り、そこから測り直す
 
     攻撃できる状態 = 自由に動けて、ボスに隙があり（技も予告も出ていない）、届く攻撃技が使えること。
     踏み込む距離が溜め具合で変わるチャージ技は、届くかの判定には使わない
-    observed: False は、攻撃する前に離れた・ボスが動いたなどで打ち切られたもの（少なくともその時間はためらった）
+    observed: False は、攻撃する前に離れた・ボスが動いた・場面が変わったなどで打ち切られたもの（少なくともその時間はためらった）
     """
     ready = _is_boss_open(frames) & _is_free(frames) & _has_attack_in_reach(frames, actions, master)
+    return _hesitation_runs(frames, actions, ready)
+
+
+def boss_action_hesitations(frames: pd.DataFrame, actions: pd.DataFrame, master: pd.DataFrame) -> pd.DataFrame:
+    """attack_hesitations の、ボスの技の最中のもの。
+
+    技の最中に攻撃するかどうかは boss_action_attacks で別に数えるため、実際に攻撃した技だけで測る。
+    攻撃しなかった技を含めると、攻撃しない割合を二重に数えてしまう
+    """
+    attacks = _press_frames(frames, actions)
+    attacked_actions = pd.Series(False, index=frames.index)
+    for key, group in frames.groupby(KEY):
+        attacked = group["frame"].isin(attacks.get(key, set())).to_numpy()
+        for first, last in _true_runs(group["boss_acting"].to_numpy(), group["boss_action_id"].to_numpy()):
+            attacked_actions[group.index[first : last + 1]] = attacked[first : last + 1].any()
+
+    ready = attacked_actions & _is_free(frames) & _has_attack_in_reach(frames, actions, master)
+    return _hesitation_runs(frames, actions, ready)
+
+
+def _hesitation_runs(frames: pd.DataFrame, actions: pd.DataFrame, ready: pd.Series) -> pd.DataFrame:
+    """ready が続く間を1件として、攻撃を始めるまでの時間を測る。攻撃の場面が変わったところでも区切る"""
     attacks = _press_frames(frames, actions)
 
     rows = []
-    for key, group in frames.assign(ready=ready).groupby(KEY):
+    for key, group in frames.assign(ready=ready, attack_state=attack_states(frames, actions)).groupby(KEY):
         attacked = group["frame"].isin(attacks.get(key, set())).to_numpy()
         time = group["time"].to_numpy()
-        for first, last in _true_runs(group["ready"].to_numpy()):
+        state = group["attack_state"].to_numpy()
+        for first, last in _true_runs(group["ready"].to_numpy(), state):
             # 技は状況を記録した後に出るため、攻撃を始めたフレームは「攻撃できる状態」の最後の行になる
-            rows.append(_duration_row(group.iloc[first], time[last] - time[first], bool(attacked[last])))
+            row = _duration_row(group.iloc[first], time[last] - time[first], bool(attacked[last]))
+            rows.append({**row, "attack_state": state[first]})
 
     return pd.DataFrame(rows)
 
@@ -516,6 +561,36 @@ def boss_action_attacks(frames: pd.DataFrame, actions: pd.DataFrame, master: pd.
                     "start_time": group.iloc[first]["time"],
                     "attacked": bool(attacked[first : last + 1].any()),
                     "had_chance": bool((is_ready | attacked)[first : last + 1].any()),
+                }
+            )
+
+    return pd.DataFrame(rows)
+
+
+def engagements(frames: pd.DataFrame, actions: pd.DataFrame, master: pd.DataFrame) -> pd.DataFrame:
+    """ボスに攻撃が届かない所にいた区間ごとに、そこから攻めに行ったか（engaged）と、それまでの時間（seconds）。
+
+    区間 = 自由に動けて、ボスに隙があり、使える攻撃技があるのに、どれも届かない間。
+    攻めに行った = ボスへ近づき続けて、そのまま攻撃した。遠くから撃つチャージ技は far_stays で数えるため含めない
+    """
+    is_waiting = (
+        _is_boss_open(frames)
+        & _is_free(frames)
+        & _has_ready_attack(frames, actions)
+        & ~_has_attack_in_reach(frames, actions, master)
+    )
+    approaching = _is_approaching_to_attack(frames, actions)
+
+    rows = []
+    for _, group in frames.assign(waiting=is_waiting & ~approaching, approaching=approaching).groupby(KEY):
+        starts_approach = group["approaching"].to_numpy()
+        for first, last in _true_runs(group["waiting"].to_numpy()):
+            is_engaged = last + 1 < len(group) and bool(starts_approach[last + 1])
+            rows.append(
+                {
+                    "participant_id": group.iloc[first]["participant_id"],
+                    "seconds": group["dt"].iloc[first : last + 1].sum(),
+                    "engaged": is_engaged,
                 }
             )
 
@@ -554,6 +629,19 @@ def _has_ready_attack(frames: pd.DataFrame, actions: pd.DataFrame) -> pd.Series:
         index = int(slot.action_index)
         is_ready = (frames[f"cd{index}"] <= 0) | (frames[f"combo{index}"] == 1)
         result |= (frames["chara_id"] == slot.chara_id) & is_ready
+    return result
+
+
+def attack_states(frames: pd.DataFrame, actions: pd.DataFrame) -> pd.Series:
+    """フレームごとの攻撃の場面（MAIN_READY / MAIN_COMBO / MAIN_COOLDOWN）。主力の攻撃が無いキャラは MAIN_READY にする"""
+    slots = actions.loc[~actions["is_evasive"] & (actions["Combo"] > 1), ["chara_id", "action_index"]].drop_duplicates()
+
+    result = pd.Series(MAIN_READY, index=frames.index)
+    for slot in slots.itertuples(index=False):
+        index = int(slot.action_index)
+        is_chara = frames["chara_id"] == slot.chara_id
+        result[is_chara & (frames[f"cd{index}"] > 0)] = MAIN_COOLDOWN
+        result[is_chara & (frames[f"combo{index}"] == 1)] = MAIN_COMBO
     return result
 
 
@@ -630,6 +718,42 @@ def move_rhythm(frames: pd.DataFrame) -> pd.DataFrame:
             rows.append({**row, "moving": bool(group.iloc[first]["moving"])})
 
     return pd.DataFrame(rows)
+
+
+def keep_distances(frames: pd.DataFrame, actions: pd.DataFrame) -> pd.DataFrame:
+    """自由に動ける間の、ボスとの距離（seconds 列に距離 m を入れる。分位点の計算を時間の分布と共通にするため）。
+
+    攻撃するために近づいていた途中は、保ちたい距離ではないため除く。
+    boss_acting: ボスが技を使っていたか
+    """
+    is_usable = _is_free(frames) & (frames["has_boss"] == 1) & (frames["boss_hp"] > 0)
+    usable = frames[is_usable & ~_is_approaching_to_attack(frames, actions)]
+
+    samples = []
+    for _, group in usable.groupby(KEY + ["boss_acting"]):
+        slot = (group["dt"].cumsum() // KEEP_DISTANCE_INTERVAL).astype(int)
+        samples.append(group[~slot.duplicated()])
+
+    result = pd.concat(samples, ignore_index=True)[["participant_id", "boss_acting", "boss_distance"]]
+    return result.rename(columns={"boss_distance": "seconds"}).assign(observed=True)
+
+
+def _is_approaching_to_attack(frames: pd.DataFrame, actions: pd.DataFrame) -> pd.Series:
+    """ボスへ近づき続けて、そのまま攻撃した区間か"""
+    to_boss_x, to_boss_z = frames["boss_x"] - frames["x"], frames["boss_z"] - frames["z"]
+    lengths = np.hypot(to_boss_x, to_boss_z) * np.hypot(frames["move_x"], frames["move_z"])
+    along = to_boss_x * frames["move_x"] + to_boss_z * frames["move_z"]
+    toward = _is_free(frames) & frames["moving"] & (along > lengths * TOWARD_BOSS_COS)
+    attacks = _press_frames(frames, actions)
+
+    result = pd.Series(False, index=frames.index)
+    for key, group in frames.assign(toward=toward).groupby(KEY):
+        attacked = group["frame"].isin(attacks.get(key, set())).to_numpy()
+        for first, last in _true_runs(group["toward"].to_numpy()):
+            # 攻撃の直前に向きがずれたり止まったりすることがあるため、次のフレームで攻撃したものも含める
+            if attacked[first : last + 2].any():
+                result.loc[group.index[first : last + 1]] = True
+    return result
 
 
 def movement_summary(frames: pd.DataFrame) -> pd.DataFrame:

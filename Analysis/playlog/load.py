@@ -63,7 +63,7 @@ def load_action_master() -> pd.DataFrame:
     classes = _read_csv(DATA_ROOT / "ActionClassData.csv")
 
     merged = actions.merge(
-        classes[["ID", "ClassName", "UsageType"]].rename(columns={"ID": "ActTypeID"}),
+        classes[["ID", "ClassName", "UsageType", "Combo"]].rename(columns={"ID": "ActTypeID"}),
         on="ActTypeID",
         how="left",
     )

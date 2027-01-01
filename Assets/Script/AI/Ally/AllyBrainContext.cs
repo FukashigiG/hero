@@ -62,12 +62,16 @@ public class AllyBrainContext
     }
 
     /// <summary>
-    /// 移動方向を決める。Style の移動の癖を通してから書き込む
+    /// 移動方向を決める。Style の移動の癖を通してから書き込む。
+    /// 避けている予告に入り直す方向なら、予告が消えるまでその場で待つ
     /// </summary>
     /// <param name="desiredMove">BT が決めた移動方向（止まるときはゼロ）</param>
     public void SetMove(Vector3 desiredMove)
     {
-        Writer.SetMove(Style.ApplyMoveStyle(desiredMove, Situation));
+        Vector3 move = Style.ApplyMoveStyle(desiredMove, Situation);
+
+        // 止めないと、範囲から出たとたんに元の行動が範囲へ戻り、また避けることを繰り返して震える
+        Writer.SetMove(AllyConditions.WouldEnterAvoidedWarning(this, move) ? Vector3.zero : move);
     }
 
     /// <summary>

@@ -11,7 +11,7 @@ public static class AllyTreeBuilder
 {
     /// <summary>
     /// 木を組み立てて根を返す。
-    /// 優先度：回避 ＞ 回復アイテム ＞ 操作キャラの元へ戻る ＞ 攻撃 ＞ 追従 ＞ 待機
+    /// 優先度：回避 ＞ 回復アイテム ＞ 操作キャラの元へ戻る ＞ 攻撃 ＞ 間合い ＞ 追従 ＞ 待機
     /// </summary>
     /// <param name="followDistance">この距離より離れたら追いかけ、この距離まで近づいたら止まる</param>
     /// <param name="returnDistance">この距離より離れたら、攻撃より優先して操作キャラの元へ戻る</param>
@@ -40,6 +40,10 @@ public static class AllyTreeBuilder
                 new AllyCondition("IsAttackTiming", AllyConditions.IsAttackTiming),
                 new AllyCondition("CanAttack", AllyConditions.CanAttack),
                 new AttackNode("Attack")),
+
+            new AllySequence("KeepDistance",
+                new AllyCondition("KeepsDistance", AllyConditions.KeepsDistance),
+                new KeepDistanceNode("KeepDistance")),
 
             new AllySequence("Follow",
                 new AllyCondition("IsAwayFromLeader", context => AllyConditions.IsFartherFromLeaderThan(context, followDistance)),

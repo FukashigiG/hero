@@ -80,10 +80,10 @@ Analysis/.venv/Scripts/python Analysis/build_model.py --exclude P03 --out Analys
 
 | ファイル | 内容 |
 | --- | --- |
-| PersonaData.csv | 癖の一覧。`ID` は参加者 ID の番号（P03 → 3）。`FarAttackRate` は、ボスから 6m 以上離れたときに、近づく前にそこから攻撃する割合 |
+| PersonaData.csv | 癖の一覧。`ID` は参加者 ID の番号（P03 → 3）。`FarAttackRate` は、ボスから 6m 以上離れたときに、近づく前にそこから攻撃する割合。`EngagePerSecond` は、攻撃が届かない所にいてボスに隙があるとき、1 秒あたりに攻めに行く回数。`ComboRate` は、連続攻撃の続き（2 段目以降）を出せるときに攻撃するなら、別の技に変えずに続きを出す割合 |
 | PersonaBossActionData.csv | ボスの技ごとの、回避技で避けようとする割合（`RollRate`、ボタンを押したかで数え、攻撃中などで出なかったものも含む）、歩いて避ける割合（`WalkRate`、残りは避けない）、技の最中に攻撃する割合（`AttackRate`、攻撃できる瞬間があったものだけで数える） |
-| PersonaAttackChoiceData.csv | 距離（Near: 2.5m 未満 / Mid: 6m 未満 / Far: 6m 以上）× ボスが技中か ごとの、攻撃技の割合。チャージ技は溜め始めた時点の状況で数える |
-| PersonaTimingData.csv | 時間などの分布（P0～P100 の分位点）。`BossActionID` は EvadeRoll 以外では 0 |
+| PersonaAttackChoiceData.csv | 距離（Near: 2.5m 未満 / Mid: 6m 未満 / Far: 6m 以上）× ボスが技中か × 主力の攻撃（連続攻撃できる技＝通常攻撃）が使えるか（`MainReady`）ごとの、攻撃技の割合。連続攻撃の続きを出せる状態だったものは除く（`ComboRate` で扱う）。チャージ技は溜め始めた時点の状況で数える |
+| PersonaTimingData.csv | 時間や距離などの分布（P0～P100 の分位点）。`BossActionID` は EvadeRoll 以外では 0 |
 
 `Kind` の意味：
 
@@ -91,13 +91,19 @@ Analysis/.venv/Scripts/python Analysis/build_model.py --exclude P03 --out Analys
 | --- | --- |
 | EvadeRoll | 予告が出てから回避技のボタンを最初に押すまで（秒）。技が出なかったものも含む |
 | EvadeWalk | 歩いて避けるときの、予告が出てから歩き始めるまで（秒）。予告が出た時点で止まっていた場面だけで測り、ボスの技では分けない |
-| AttackHesitation | ボスに隙があり、技が届いて使える状態になってから攻撃するまで（秒） |
+| AttackHesitation | ボスに隙があり、技が届いて使える状態になってから攻撃するまで（秒）。主力の攻撃がすぐ使えるときだけで測る |
+| CooldownHesitation | 同じく、主力の攻撃がクールタイム中で、別の攻撃技が届くときの、攻撃するまで（秒） |
+| AttackHesitationActing / CooldownHesitationActing / ComboHesitationActing | 上の 3 つの、ボスの技の最中のもの。攻撃するかどうかは `AttackRate` で決めるため、実際に攻撃した技だけで測る |
+| ComboHesitation | 同じく、連続攻撃の続き（2 段目以降）を出せる状態になってから攻撃するまで（秒） |
 | Charge | チャージ技を溜める時間（秒） |
 | HealSeekHp | 回復アイテムへ向かい始めた HP の割合 |
 | MoveRun / MoveStop | 移動し続ける / 止まり続ける時間（秒）。ボスから 2.5m 以上離れているときだけで測る |
+| KeepDistanceOpen / KeepDistanceActing | ボスが技を使っていない / 使っている間の、ボスとの距離（m）。自由に動ける時間 2 秒を 1 件と数え、攻撃するために近づいていた途中は除く |
 
 - **避ける必要がなかった予告**: 攻撃が出る前に消えたものと、すでに回避中だったものは、避け方の割合と時刻に使わない（`metrics.avoidable_warnings`）
 - **個人のデータが少ない項目**: 全員分の値を 10 件分混ぜて補う（`playlog/model.py` の `PRIOR_COUNT`）。`SampleCount` などの件数は、混ぜる前の本人の件数
+- **連続攻撃の続き**: `ComboRate` と ComboHesitation だけは、混ぜる量を 2 件分に減らす（`COMBO_PRIOR_COUNT`）。続きをほとんど出さない人の癖が消えないようにするため
+- **攻撃しなかった場面**: ComboHesitation と CooldownHesitation では、攻撃しないまま場面が終わった割合を 10 秒（`NEVER_SECONDS`）で表す
 - **打ち切り**: AttackHesitation・MoveRun・MoveStop は、途中で攻撃や被弾などに遮られたものを「少なくともその時間は続いた」として扱う（カプラン・マイヤー法）。`SampleCount` には最後まで測れたものだけを数える。遮られたものが多い人では、長いほうの分位点が実際より短めになる
 
 指標の定義やしきい値は `playlog/metrics.py` の先頭にまとめてある。
